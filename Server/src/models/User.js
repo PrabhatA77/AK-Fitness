@@ -40,5 +40,8 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Database-level guarantee: at most one owner can ever exist
+userSchema.index({ role: 1 }, { unique: true, partialFilterExpression: { role: "owner" } });
+
 const User = mongoose.model("User", userSchema);
 export default User;
