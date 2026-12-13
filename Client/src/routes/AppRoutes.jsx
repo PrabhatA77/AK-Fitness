@@ -28,6 +28,7 @@ import VerifyOtpPage from "../pages/auth/VerifyOtpPage";
 
 import DashboardPage from "../pages/dashboard/DashboardPage";
 import MemberDashboardPage from "../pages/dashboard/MemberDashboardPage";
+import MembersPage from "../pages/dashboard/MembersPage";
 
 // Authentication store
 
@@ -183,6 +184,17 @@ const AppRoutes = () => {
             />
 
             {/* Future dashboard routes will go here */}
+
+            <Route
+  element={
+    <ProtectedRoute allowedRoles={["owner", "staff"]} />
+  }
+>
+  <Route
+    path="members"
+    element={<MembersPage />}
+  />
+</Route>
 
           </Route>
 

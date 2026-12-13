@@ -1,4 +1,3 @@
-
 import {
   LayoutDashboard,
   Users,
@@ -27,6 +26,7 @@ const managementNav = [
     icon: Users,
     roles: ["owner", "staff"],
     mobile: true,
+    available: true,
   },
   {
     label: "Memberships",
@@ -111,16 +111,11 @@ const memberNav = [
 ];
 
 export const getDashboardNav = (role) => {
-  const navigation =
-    role === "member" ? memberNav : managementNav;
+  const navigation = role === "member" ? memberNav : managementNav;
 
-  return navigation.filter((item) =>
-    item.roles.includes(role)
-  );
+  return navigation.filter((item) => item.roles.includes(role));
 };
 
 export const getMobileNav = (role) => {
-  return getDashboardNav(role).filter(
-    (item) => item.mobile
-  );
+  return getDashboardNav(role).filter((item) => item.mobile);
 };

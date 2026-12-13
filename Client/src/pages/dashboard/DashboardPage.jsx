@@ -1,5 +1,7 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import useMemberStore from "../../store/useMemberStore";
 
 import {
   motion,
@@ -88,6 +90,28 @@ const DashboardPage = () => {
   const user = useAuthStore((state) => state.user);
   const fetchUser = useAuthStore((state) => state.fetchUser);
   const isLoading = useAuthStore((state) => state.isLoading);
+
+  const stats = useMemberStore((state) => state.stats);
+
+const isStatsLoading = useMemberStore(
+  (state) => state.isStatsLoading
+);
+
+const statsError = useMemberStore(
+  (state) => state.statsError
+);
+
+const fetchStats = useMemberStore(
+  (state) => state.fetchStats
+);
+
+useEffect(() => {
+  const controller = new AbortController();
+
+  fetchStats(controller.signal);
+
+  return () => controller.abort();
+}, [fetchStats]);
 
   const [isChecking, setIsChecking] = useState(false);
   const [sessionStatus, setSessionStatus] = useState("");
@@ -203,15 +227,31 @@ const DashboardPage = () => {
         "
       >
         {visibleStats.map((item) => (
-          <StatCard
-            key={item.title}
-            title={item.title}
-            icon={item.icon}
-            value="—"
-            description={item.description}
-          />
-        ))}
+  <StatCard
+    key={item.title}
+    title={item.title}
+    icon={item.icon}
+    value={
+      item.title === "Total Members"
+        ? stats?.totalMembers ?? "—"
+        : "—"
+    }
+    description={item.description}
+    isLoading={
+      item.title === "Total Members" && isStatsLoading
+    }
+  />
+))}
       </motion.section>
+
+      {statsError && (
+  <p
+    role="alert"
+    className="text-sm text-red-600 dark:text-red-400"
+  >
+    {statsError}
+  </p>
+)}
 
       {/* ======================
           QUICK ACTIONS
@@ -236,6 +276,37 @@ const DashboardPage = () => {
         >
           {visibleActions.map((action) => {
             const Icon = action.icon;
+
+            if (action.title === "Add Member") {
+  return (
+    <Link
+      key={action.title}
+      to="/dashboard/members?add=1"
+      className="
+        block rounded-sharp
+        border border-border
+        bg-secondary p-4 sm:p-5
+        transition-colors
+        hover:border-accent
+        active:bg-primary
+      "
+    >
+      <Icon
+        size={25}
+        className="text-accent"
+        aria-hidden="true"
+      />
+
+      <h3 className="mt-4 text-xs tracking-wide sm:text-sm">
+        Add Member
+      </h3>
+
+      <p className="mt-2 text-[11px] text-muted">
+        Register a new gym member
+      </p>
+    </Link>
+  );
+}
 
             return (
               <motion.div
