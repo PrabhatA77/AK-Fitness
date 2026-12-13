@@ -6,6 +6,8 @@ import env from "./config/env.js";
 
 import authRoutes from "./routes/auth.routes.js";
 import memberRoutes from "./routes/member.routes.js";
+import membershipPlanRoutes from "./routes/membershipPlan.routes.js";
+import membershipRoutes from "./routes/membership.routes.js";
 
 import {
   notFound,
@@ -21,7 +23,6 @@ if (env.isProd) {
 }
 
 // CORS configuration
-
 app.use(
   cors({
     origin: env.clientUrl
@@ -33,13 +34,11 @@ app.use(
 );
 
 // Middleware
-
 app.use(express.json({ limit: "100kb" }));
 
 app.use(cookieParser());
 
 // Health check
-
 app.get("/api/health", (req, res) => {
   res.json({
     success: true,
@@ -47,14 +46,25 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// API routes
-
+// Authentication
 app.use("/api/auth", authRoutes);
 
+// Member management
 app.use("/api/members", memberRoutes);
 
-// Error handling must remain last
+// Membership plan management
+app.use(
+  "/api/membership-plans",
+  membershipPlanRoutes
+);
 
+// Membership management
+app.use(
+  "/api/memberships",
+  membershipRoutes
+);
+
+// Error handling must remain last
 app.use(notFound);
 
 app.use(errorHandler);
