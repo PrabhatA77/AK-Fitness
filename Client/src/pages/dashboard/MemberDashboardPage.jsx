@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 
 import MembershipCard from "../../components/memberships/MembershipCard";
 
+import attendanceService from "../../services/attendance.service";
+
 import membershipService from "../../services/membership.service";
 
 import useMembershipQuery from "../../hooks/useMembershipQuery";
@@ -53,6 +55,8 @@ const memberStats = [
 const MemberDashboardPage = () => {
   const user = useAuthStore((state) => state.user);
   const membershipQuery = useMembershipQuery(membershipService.getMyMembership);
+
+  const attendanceQuery = useMembershipQuery(attendanceService.getMyStats);
 
   const shouldReduceMotion = useReducedMotion();
 
@@ -160,10 +164,78 @@ const MemberDashboardPage = () => {
             key={stat.title}
             title={stat.title}
             icon={stat.icon}
-            value="—"
+            value={
+              stat.title === "Total Check-ins"
+                ? (attendanceQuery.data?.totalCheckIns ?? "—")
+                : "—"
+            }
             description={stat.description}
+            isLoading={
+              stat.title === "Total Check-ins" && attendanceQuery.isLoading
+            }
           />
         ))}
+      </motion.section>
+
+      <motion.section
+        variants={reveal}
+        className="
+    rounded-sharp border border-border
+    bg-secondary p-5 sm:p-6
+  "
+      >
+        <div className="flex items-center gap-3">
+          <CalendarCheck size={25} className="text-accent" />
+
+          <h2 className="text-lg tracking-wide">Today&apos;s Attendance</h2>
+        </div>
+
+        {attendanceQuery.isLoading ? (
+          <div
+            role="status"
+            className="mt-4 h-6 w-40 bg-border motion-safe:animate-pulse"
+          >
+            <span className="sr-only">Loading attendance...</span>
+          </div>
+        ) : attendanceQuery.error ? (
+          <p
+            role="alert"
+            className="mt-4 text-sm text-red-700 dark:text-red-400"
+          >
+            {attendanceQuery.error}
+          </p>
+        ) : (
+          <>
+            <p className="mt-4 text-sm font-semibold">
+              {attendanceQuery.data?.todayAttendance?.status === "checked-out"
+                ? "Today's session completed"
+                : attendanceQuery.data?.todayCheckedIn
+                  ? "Checked in today — exit pending"
+                  : "Not checked in today"}
+            </p>
+
+            <p className="mt-2 text-sm text-muted">
+              {attendanceQuery.data?.monthCheckIns ?? 0}
+              {" gym visits this month."}
+            </p>
+          </>
+        )}
+
+        <Link
+          to="/dashboard/my-attendance"
+          className="
+      mt-5 inline-flex min-h-12
+      w-full items-center justify-center
+      rounded-sharp border border-accent
+      px-5 py-3 font-display
+      text-sm font-bold uppercase
+      text-[#C80E0E] dark:text-[#FF4242]
+      transition-colors hover:bg-accent/10
+      touch-manipulation sm:w-auto
+    "
+        >
+          View Attendance History
+        </Link>
       </motion.section>
 
       {/* ======================

@@ -25,6 +25,8 @@ import MemberDashboardPage from "../pages/dashboard/MemberDashboardPage";
 import MembersPage from "../pages/dashboard/MembersPage";
 import MembershipsPage from "../pages/dashboard/MembershipsPage";
 import MyMembershipPage from "../pages/dashboard/MyMembershipPage";
+import AttendancePage from "../pages/dashboard/AttendancePage";
+import MyAttendancePage from "../pages/dashboard/MyAttendancePage";
 
 // Authentication store
 
@@ -165,12 +167,16 @@ const AppRoutes = () => {
               <Route path="members" element={<MembersPage />} />
 
               <Route path="memberships" element={<MembershipsPage />} />
+
+              <Route path="attendance" element={<AttendancePage />} />
             </Route>
 
             {/* Member-only routes */}
 
             <Route element={<ProtectedRoute allowedRoles={["member"]} />}>
               <Route path="my-membership" element={<MyMembershipPage />} />
+
+              <Route path="my-attendance" element={<MyAttendancePage />} />
             </Route>
           </Route>
         </Route>

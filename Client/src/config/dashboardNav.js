@@ -41,6 +41,7 @@ const managementNav = [
     icon: CalendarCheck,
     roles: ["owner", "staff"],
     mobile: true,
+    available: true,
   },
   {
     label: "Payments",
@@ -90,13 +91,15 @@ const memberNav = [
     path: "/dashboard/my-attendance",
     icon: CalendarCheck,
     roles: ["member"],
+    mobile: true,
+    available: true,
   },
   {
     label: "Workouts",
     path: "/dashboard/workouts",
     icon: Dumbbell,
     roles: ["member"],
-    mobile: true,
+    // mobile: true,
   },
   {
     label: "Progress",
