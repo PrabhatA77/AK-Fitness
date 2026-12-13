@@ -26,18 +26,22 @@ const AuthLayout = ({ children }) => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-svh bg-primary text-heading lg:grid lg:grid-cols-2">
-
-        {/* Desktop branding panel */}
+      <div
+        className="
+          grid h-dvh overflow-hidden
+          bg-primary text-heading
+          lg:grid-cols-2
+        "
+      >
+        {/* Desktop Branding Panel */}
 
         <aside
           className="
             relative isolate hidden
-            overflow-hidden
+            min-h-0 overflow-hidden
             bg-[#0D0E10] text-white
             lg:flex lg:flex-col
-            lg:justify-between lg:p-12
-            xl:p-16
+            lg:justify-between lg:p-10
           "
         >
           <div
@@ -48,19 +52,9 @@ const AuthLayout = ({ children }) => {
             "
           />
 
-          <div
-            aria-hidden="true"
-            className="
-              absolute inset-0 -z-10
-              opacity-[0.06]
-              bg-[linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)]
-              bg-size-[40px_40px]
-            "
-          />
-
-          <div className="font-display text-xl font-bold tracking-widest">
+          <p className="font-display text-xl font-bold tracking-widest">
             AK <span className="text-[#FF1E1E]">FITNESS</span>
-          </div>
+          </p>
 
           <motion.div
             variants={
@@ -68,23 +62,21 @@ const AuthLayout = ({ children }) => {
                 ? reducedMotionVariants
                 : fadeUp
             }
-            initial={
-              shouldReduceMotion ? false : "hidden"
-            }
+            initial={shouldReduceMotion ? false : "hidden"}
             animate="visible"
           >
             <Dumbbell
-              size={80}
+              size={64}
               strokeWidth={1.2}
-              className="mb-8 text-[#FF1E1E]"
+              className="mb-5 text-[#FF1E1E]"
               aria-hidden="true"
             />
 
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-[#B8C0CC]">
+            <p className="mb-3 text-xs uppercase tracking-widest text-[#B8C0CC]">
               Built for performance
             </p>
 
-            <h2 className="text-4xl leading-tight xl:text-6xl">
+            <h2 className="text-4xl leading-tight xl:text-5xl">
               Strength.
 
               <span className="block text-[#FF4242]">
@@ -94,36 +86,37 @@ const AuthLayout = ({ children }) => {
               Performance.
             </h2>
 
-            <p className="mt-6 max-w-md text-sm leading-7 text-[#B8C0CC] xl:text-base">
-              Manage your fitness business with
-              confidence, precision and control.
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#B8C0CC]">
+              Your fitness journey starts here.
+              Build strength, consistency and confidence.
             </p>
           </motion.div>
 
-          <div className="flex items-center gap-2 text-xs text-[#B8C0CC]">
+          <p className="flex items-center gap-2 text-xs text-[#B8C0CC]">
             <ShieldCheck
-              size={17}
+              size={16}
               className="text-[#FF4242]"
               aria-hidden="true"
             />
 
-            Secure AK Fitness Management System
-          </div>
+            Secure AK Fitness Platform
+          </p>
         </aside>
 
-        {/* Authentication section */}
+        {/* Authentication Panel */}
 
-        <div className="flex min-h-svh flex-col">
+        <div className="flex min-h-0 min-w-0 flex-col">
 
-          <header className="flex items-center justify-between px-4 py-4 sm:px-8">
+          {/* Fixed-height header */}
 
+          <header className="flex shrink-0 items-center justify-between px-4 py-2 sm:px-6">
             <Link
               to="/"
               className="
                 inline-flex min-h-11
                 items-center gap-2
-                text-sm font-medium text-muted
-                hover:text-heading
+                text-sm font-medium
+                text-muted hover:text-heading
               "
             >
               <ArrowLeft size={18} />
@@ -133,48 +126,56 @@ const AuthLayout = ({ children }) => {
             <ThemeToggle />
           </header>
 
+          {/* Scroll only when content cannot fit */}
+
           <main
             className="
-              flex flex-1 items-center
-              justify-center
-              px-4 py-8 sm:px-8
+              min-h-0 flex-1
+              overflow-y-auto
+              overscroll-contain
+              px-4 sm:px-6
             "
           >
-            <div className="w-full max-w-md">
+            <div
+              className="
+                flex min-h-full
+                flex-col items-center
+                justify-center py-3
+              "
+            >
+              <div className="w-full max-w-md">
 
-              <div className="mb-6 flex justify-center">
-                <Logo size="lg" />
-              </div>
+                <div className="mb-2 flex justify-center">
+                  <Logo size="sm" />
+                </div>
 
-              <div
-                className="
-                  rounded-sharp
-                  sm:border sm:border-border
-                  sm:bg-secondary sm:p-8
-                "
-              >
-                {children}
-              </div>
+                <div
+                  className="
+                    rounded-sharp
+                    sm:border sm:border-border
+                    sm:bg-secondary sm:p-5
+                  "
+                >
+                  {children}
+                </div>
 
-              <div
-                className="
-                  mt-8 flex items-center
-                  justify-center gap-2
-                  text-xs text-muted
-                "
-              >
-                <ShieldCheck
-                  size={16}
-                  className="text-accent"
-                  aria-hidden="true"
-                />
+                <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-muted">
+                  <ShieldCheck
+                    size={15}
+                    className="text-accent"
+                    aria-hidden="true"
+                  />
 
-                Secure passwordless authentication
+                  Secure passwordless authentication
+                </div>
+
               </div>
             </div>
           </main>
 
-          <footer className="px-4 py-6 text-center text-xs text-muted">
+          {/* Compact footer */}
+
+          <footer className="shrink-0 px-4 py-3 text-center text-[11px] text-muted">
             © {new Date().getFullYear()} AK Fitness.
             All rights reserved.
           </footer>

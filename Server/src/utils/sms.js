@@ -39,7 +39,20 @@ export const sendSms = async (phone, message) => {
       throw new Error(`TextBee responded ${res.status}: ${body.slice(0, 200)}`);
     }
 
-    return { success: true, mode: "textbee" };
+    const data = await res.json();
+
+    const batchId = data.smsBatchId ?? data.data?.smsBatchId ?? null;
+
+    console.log("[TextBee] Request accepted", {
+      status: res.status,
+      batchId,
+    });
+
+    return {
+      success: true,
+      mode: "textbee",
+      batchId,
+    };
   } catch (error) {
     // Message text is never logged here, because it may contain an OTP
     console.error(`SMS to ${phone} failed: ${error.message}`);
