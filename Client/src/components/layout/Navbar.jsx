@@ -168,27 +168,6 @@ const Navbar = () => {
             </Link>
           )}
 
-          {!isInitializing && (
-            <Link
-              to={authPath}
-              onClick={closeMenu}
-              className="
-      flex min-h-12
-      items-center justify-center gap-2
-      rounded-sharp
-      border border-border
-      bg-secondary px-4 py-3
-      font-display text-sm font-bold
-      uppercase text-heading
-      hover:border-accent
-      touch-manipulation
-    "
-            >
-              <AuthIcon size={19} aria-hidden="true" />
-
-              {/* {isAuthenticated ? "Open Dashboard" : "Staff / Owner Login"} */}
-            </Link>
-          )}
 
           <Button
             size="sm"
