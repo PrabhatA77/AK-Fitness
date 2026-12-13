@@ -1,30 +1,161 @@
 @import "tailwindcss";
 
-/* Dark mode is controlled by a "dark" class on <html> (our toggle),
-   not by the OS setting */
+
+@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap");
+
+@import "tailwindcss";
+
+/* ==============================
+   DARK MODE CONFIGURATION
+================================= */
+
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Brand colors: change these in one place to rebrand the whole app */
-@theme {
-  --color-brand-50: #fff7ed;
-  --color-brand-100: #ffedd5;
-  --color-brand-500: #f97316;
-  --color-brand-600: #ea580c;
-  --color-brand-700: #c2410c;
+/* ==============================
+   LIGHT MODE
+================================= */
 
-  /* Nirmala UI / Noto Sans Devanagari make Hindi text render well */
-  --font-sans: system-ui, "Segoe UI", "Nirmala UI", Roboto,
-    "Noto Sans Devanagari", sans-serif;
+:root {
+  color-scheme: light;
+
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F4F5F7;
+  --border-subtle: #E2E6EC;
+
+  --text-primary: #141416;
+  --text-secondary: #525866;
+
+  --accent-primary: #F21616;
+  --accent-hover: #C80E0E;
+  --accent-text: #FFFFFF;
+
+  --radius-sharp: 2px;
 }
+
+/* ==============================
+   DARK MODE
+================================= */
+
+html.dark {
+  color-scheme: dark;
+
+  --bg-primary: #0D0E10;
+  --bg-secondary: #16181D;
+  --border-subtle: #262A33;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #B8C0CC;
+
+  --accent-primary: #FF1E1E;
+  --accent-hover: #FF4242;
+  --accent-text: #FFFFFF;
+}
+
+/* ==============================
+   TAILWIND THEME
+================================= */
+
+@theme inline {
+  --color-primary: var(--bg-primary);
+  --color-secondary: var(--bg-secondary);
+
+  --color-border: var(--border-subtle);
+
+  --color-heading: var(--text-primary);
+  --color-muted: var(--text-secondary);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+
+  --color-brand-500: var(--accent-primary);
+  --color-brand-600: var(--accent-primary);
+  --color-brand-700: var(--accent-hover);
+
+  --font-display: "Chakra Petch",
+    "Noto Sans Devanagari", sans-serif;
+
+  --font-sans: "Inter",
+    "Noto Sans Devanagari",
+    "Nirmala UI", sans-serif;
+
+  --radius-sharp: 2px;
+}
+
+/* ==============================
+   GLOBAL STYLES
+================================= */
 
 @layer base {
   html {
-    color-scheme: light;
+    scroll-behavior: smooth;
   }
-  html.dark {
-    color-scheme: dark;
-  }
+
   body {
-    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-primary text-heading font-sans antialiased;
+
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: #C80E0E;
+    color: #FFFFFF;
+  }
+}
+
+/* ==============================
+   CUSTOM SCROLLBAR
+================================= */
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  body {
+    transition: none;
   }
 }
