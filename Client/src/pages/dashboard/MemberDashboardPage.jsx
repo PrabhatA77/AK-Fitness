@@ -145,6 +145,23 @@ const MemberDashboardPage = () => {
         >
           View Membership Details
         </Link>
+
+        <Link
+  to="/dashboard/my-payments"
+  className="
+    inline-flex min-h-12
+    w-full items-center justify-center
+    rounded-sharp border border-border
+    bg-secondary px-5 py-3
+    font-display text-sm font-bold uppercase
+    text-heading transition-colors
+    hover:border-accent
+    touch-manipulation
+    sm:ml-3 sm:w-auto
+  "
+>
+  View Payments & Dues
+</Link>
       </motion.section>
 
       {/* ======================

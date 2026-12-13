@@ -27,6 +27,8 @@ import MembershipsPage from "../pages/dashboard/MembershipsPage";
 import MyMembershipPage from "../pages/dashboard/MyMembershipPage";
 import AttendancePage from "../pages/dashboard/AttendancePage";
 import MyAttendancePage from "../pages/dashboard/MyAttendancePage";
+import PaymentsPage from "../pages/dashboard/PaymentsPage";
+import MyPaymentsPage from "../pages/dashboard/MyPaymentsPage";
 
 // Authentication store
 
@@ -154,32 +156,64 @@ const AppRoutes = () => {
         {/* Authenticated users only */}
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<DashboardLayout />}>
-            {/* Dashboard overview */}
+  <Route
+    path="/dashboard"
+    element={<DashboardLayout />}
+  >
+    <Route index element={<DashboardRouter />} />
 
-            <Route index element={<DashboardRouter />} />
+    {/* Owner and staff routes */}
 
-            {/* Owner and staff routes */}
+    <Route
+      element={
+        <ProtectedRoute allowedRoles={["owner", "staff"]} />
+      }
+    >
+      <Route
+        path="members"
+        element={<MembersPage />}
+      />
 
-            <Route
-              element={<ProtectedRoute allowedRoles={["owner", "staff"]} />}
-            >
-              <Route path="members" element={<MembersPage />} />
+      <Route
+        path="memberships"
+        element={<MembershipsPage />}
+      />
 
-              <Route path="memberships" element={<MembershipsPage />} />
+      <Route
+        path="attendance"
+        element={<AttendancePage />}
+      />
 
-              <Route path="attendance" element={<AttendancePage />} />
-            </Route>
+      <Route
+        path="payments"
+        element={<PaymentsPage />}
+      />
+    </Route>
 
-            {/* Member-only routes */}
+    {/* Member-only routes */}
 
-            <Route element={<ProtectedRoute allowedRoles={["member"]} />}>
-              <Route path="my-membership" element={<MyMembershipPage />} />
+    <Route
+      element={
+        <ProtectedRoute allowedRoles={["member"]} />
+      }
+    >
+      <Route
+        path="my-membership"
+        element={<MyMembershipPage />}
+      />
 
-              <Route path="my-attendance" element={<MyAttendancePage />} />
-            </Route>
-          </Route>
-        </Route>
+      <Route
+        path="my-attendance"
+        element={<MyAttendancePage />}
+      />
+
+      <Route
+        path="my-payments"
+        element={<MyPaymentsPage />}
+      />
+    </Route>
+  </Route>
+</Route>
 
         {/* Page not found */}
 

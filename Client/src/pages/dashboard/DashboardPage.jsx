@@ -4,6 +4,9 @@ import useMemberStore from "../../store/useMemberStore";
 import membershipService from "../../services/membership.service";
 import useMembershipQuery from "../../hooks/useMembershipQuery";
 import attendanceService from "../../services/attendance.service";
+import paymentService from "../../services/payment.service";
+
+import { formatCurrency } from "../../utils/paymentUtils";
 
 import { motion, useReducedMotion } from "motion/react";
 
@@ -84,6 +87,7 @@ const quickActions = [
 ];
 
 const DashboardPage = () => {
+  const skipPaymentStats = async () => null;
   const shouldReduceMotion = useReducedMotion();
 
   const user = useAuthStore((state) => state.user);
@@ -100,6 +104,9 @@ const DashboardPage = () => {
 
   const membershipStatsQuery = useMembershipQuery(membershipService.getStats);
   const attendanceStatsQuery = useMembershipQuery(attendanceService.getStats);
+  const paymentStatsQuery = useMembershipQuery(
+    user?.role === "owner" ? paymentService.getStats : skipPaymentStats,
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -221,7 +228,11 @@ const DashboardPage = () => {
                   ? (membershipStatsQuery.data?.activeMemberships ?? "—")
                   : item.title === "Today's Attendance"
                     ? (attendanceStatsQuery.data?.todayCheckIns ?? "—")
-                    : "—"
+                    : item.title === "Monthly Revenue"
+                      ? formatCurrency(
+                          paymentStatsQuery.data?.monthlyRevenueInPaise,
+                        )
+                      : "—"
             }
             description={item.description}
             isLoading={
@@ -229,7 +240,8 @@ const DashboardPage = () => {
               (item.title === "Active Memberships" &&
                 membershipStatsQuery.isLoading) ||
               (item.title === "Today's Attendance" &&
-                attendanceStatsQuery.isLoading)
+                attendanceStatsQuery.isLoading) ||
+              (item.title === "Monthly Revenue" && paymentStatsQuery.isLoading)
             }
           />
         ))}
@@ -250,6 +262,12 @@ const DashboardPage = () => {
       {attendanceStatsQuery.error && (
         <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {attendanceStatsQuery.error}
+        </p>
+      )}
+
+      {paymentStatsQuery.error && (
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+          {paymentStatsQuery.error}
         </p>
       )}
 
@@ -303,10 +321,37 @@ const DashboardPage = () => {
             }
 
             if (action.title === "Record Attendance") {
+              return (
+                <Link
+                  key={action.title}
+                  to="/dashboard/attendance?check-in=1"
+                  className="
+        block rounded-sharp
+        border border-border
+        bg-secondary p-4 sm:p-5
+        transition-colors
+        hover:border-accent
+        active:bg-primary
+      "
+                >
+                  <Icon size={25} className="text-accent" aria-hidden="true" />
+
+                  <h3 className="mt-4 text-xs tracking-wide sm:text-sm">
+                    Record Attendance
+                  </h3>
+
+                  <p className="mt-2 text-[11px] text-muted">
+                    Check in a gym member
+                  </p>
+                </Link>
+              );
+            }
+
+            if (action.title === "Record Payment") {
   return (
     <Link
       key={action.title}
-      to="/dashboard/attendance?check-in=1"
+      to="/dashboard/payments"
       className="
         block rounded-sharp
         border border-border
@@ -323,11 +368,11 @@ const DashboardPage = () => {
       />
 
       <h3 className="mt-4 text-xs tracking-wide sm:text-sm">
-        Record Attendance
+        Record Payment
       </h3>
 
       <p className="mt-2 text-[11px] text-muted">
-        Check in a gym member
+        Collect membership fees
       </p>
     </Link>
   );

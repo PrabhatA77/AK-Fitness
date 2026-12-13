@@ -1,5 +1,9 @@
 import { motion, useReducedMotion } from "motion/react";
 import { CreditCard, CalendarClock } from "lucide-react";
+import {
+  getPaymentStatusColor,
+  getPaidPercentage,
+} from "../../utils/paymentUtils";
 
 const formatDate = (value) => {
   if (!value) return "—";
@@ -202,6 +206,82 @@ const MembershipCard = ({
               </p>
             </div>
           </div>
+
+          {period.paymentStatus && (
+  <div className="mt-5 space-y-4 border-t border-border pt-5">
+    <div className="flex items-center justify-between gap-3">
+      <h3 className="text-sm tracking-wide">
+        Payment Status
+      </h3>
+
+      <span
+        className={`
+          text-xs font-bold uppercase
+          ${getPaymentStatusColor(period.paymentStatus)}
+        `}
+      >
+        {period.paymentStatus}
+      </span>
+    </div>
+
+    <div className="grid grid-cols-2 gap-4">
+      <div>
+        <p className="text-xs text-muted">
+          Amount Paid
+        </p>
+
+        <p className="mt-1 text-sm font-bold text-green-700 dark:text-green-400">
+          {formatPrice(period.paidInPaise)}
+        </p>
+      </div>
+
+      <div>
+        <p className="text-xs text-muted">
+          Outstanding Balance
+        </p>
+
+        <p className="mt-1 text-sm font-bold text-accent">
+          {formatPrice(period.dueInPaise)}
+        </p>
+      </div>
+    </div>
+
+    <div
+      role="progressbar"
+      aria-label="Membership amount paid"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(
+        getPaidPercentage(
+          period.priceInPaise,
+          period.paidInPaise
+        )
+      )}
+      className="h-2 overflow-hidden rounded-full bg-border"
+    >
+      <motion.div
+        initial={{
+          width: shouldReduceMotion
+            ? `${getPaidPercentage(
+                period.priceInPaise,
+                period.paidInPaise
+              )}%`
+            : 0,
+        }}
+        animate={{
+          width: `${getPaidPercentage(
+            period.priceInPaise,
+            period.paidInPaise
+          )}%`,
+        }}
+        transition={{
+          duration: shouldReduceMotion ? 0 : 0.6,
+        }}
+        className="h-full bg-green-600"
+      />
+    </div>
+  </div>
+)}
 
           {membership.upcomingPeriod && (
             <div className="mt-5 flex gap-3 rounded-sharp border border-border bg-primary p-3">

@@ -48,6 +48,7 @@ const managementNav = [
     path: "/dashboard/payments",
     icon: Wallet,
     roles: ["owner", "staff"],
+    available: true,
   },
   {
     label: "Staff",
@@ -92,6 +93,13 @@ const memberNav = [
     icon: CalendarCheck,
     roles: ["member"],
     mobile: true,
+    available: true,
+  },
+  {
+    label: "Payments",
+    path: "/dashboard/my-payments",
+    icon: Wallet,
+    roles: ["member"],
     available: true,
   },
   {
