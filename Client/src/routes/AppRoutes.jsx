@@ -18,6 +18,9 @@ import VerifyOtpPage from "../pages/auth/VerifyOtpPage";
 
 import DashboardPage from "../pages/dashboard/DashboardPage";
 
+import MemberDashboardPage from "../pages/dashboard/MemberDashboardPage";
+import useAuthStore from "../store/useAuthStore";
+
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 
@@ -45,6 +48,16 @@ const ScrollToTop = () => {
   }, [pathname, hash]);
 
   return null;
+};
+
+const DashboardRouter = () => {
+  const user = useAuthStore((state) => state.user);
+
+  if (user?.role === "member") {
+    return <MemberDashboardPage />;
+  }
+
+  return <DashboardPage />;
 };
 
 const AppRoutes = () => {
@@ -90,9 +103,9 @@ const AppRoutes = () => {
         <Route element={<ProtectedRoute />}>
 
           <Route
-            path="/dashboard"
-            element={<DashboardPage />}
-          />
+  path="/dashboard"
+  element={<DashboardRouter />}
+/>
 
         </Route>
 

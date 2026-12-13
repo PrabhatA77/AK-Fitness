@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { LogIn, LayoutDashboard } from "lucide-react";
 
@@ -24,6 +24,8 @@ const navLinks = [
 ];
 
 const Navbar = () => {
+  const navigate = useNavigate();
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -65,9 +67,12 @@ const Navbar = () => {
   }, [isMenuOpen]);
 
   const handleJoin = () => {
-    closeMenu();
-    window.location.hash = "membership";
-  };
+  closeMenu();
+
+  navigate(
+    isAuthenticated ? "/dashboard" : "/signup"
+  );
+};
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
@@ -181,7 +186,7 @@ const Navbar = () => {
             >
               <AuthIcon size={19} aria-hidden="true" />
 
-              {isAuthenticated ? "Open Dashboard" : "Staff / Owner Login"}
+              {/* {isAuthenticated ? "Open Dashboard" : "Staff / Owner Login"} */}
             </Link>
           )}
 

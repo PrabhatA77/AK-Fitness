@@ -240,7 +240,7 @@ const VerifyOtpPage = () => {
           Identity Verification
         </p>
 
-        <h1 className="text-3xl leading-tight sm:text-4xl">
+        <h1 className="text-2xl leading-tight sm:text-3xl">
           Verify Your
 
           <span className="block text-[#C80E0E] dark:text-[#FF4242]">
@@ -248,7 +248,7 @@ const VerifyOtpPage = () => {
           </span>
         </h1>
 
-        <p className="mt-4 text-sm leading-relaxed text-muted">
+        <p className="mt-2 text-sm leading-relaxed text-muted">
           Enter the 6-digit verification code
           sent to your mobile number.
         </p>
@@ -262,7 +262,7 @@ const VerifyOtpPage = () => {
         <form
           onSubmit={handleVerify}
           noValidate
-          className="mt-8 space-y-5"
+          className="mt-4 space-y-3"
         >
           <OtpInput
             value={code}

@@ -22,10 +22,10 @@ const publicUser = (user) => ({
   role: user.role,
 });
 
-const ownerExists = async () => Boolean(await User.exists({ role: "owner" }));
+// const ownerExists = async () => Boolean(await User.exists({ role: "owner" }));
 
-const signupClosed = () =>
-  new AppError("Signup is closed. Ask the owner to add you as staff.", 403);
+// const signupClosed = () =>
+//   new AppError("Signup is closed. Ask the owner to add you as staff.", 403);
 
 // Shared by verifyLogin / verifySignup / refresh
 const sendSession = (res, user, tokens, status = 200) => {
@@ -42,40 +42,66 @@ const sendSession = (res, user, tokens, status = 200) => {
 export const requestSignupOtp = async (req, res) => {
   const { phone, name } = req.body ?? {};
 
-  const cleanName = typeof name === "string" ? name.trim() : "";
+  const cleanName =
+    typeof name === "string" ? name.trim() : "";
+
+  const cleanPhone = normalizePhone(phone);
+
   if (cleanName.length < 2 || cleanName.length > 60) {
-    throw new AppError("Name must be 2 to 60 characters", 400);
+    throw new AppError(
+      "Name must be 2 to 60 characters",
+      400
+    );
   }
 
-  // Checked before sending, so no SMS is wasted once signup is closed
-  if (await ownerExists()) throw signupClosed();
+  if (
+    typeof cleanPhone !== "string" ||
+    !PHONE_REGEX.test(cleanPhone)
+  ) {
+    throw new AppError(
+      "Enter a valid 10-digit mobile number",
+      400
+    );
+  }
 
-  const result = await requestOtp({ phone, purpose: "signup", name: cleanName });
-  res.json({ success: true, message: "OTP sent", ...result });
+  const result = await requestOtp({
+    phone: cleanPhone,
+    purpose: "signup",
+    name: cleanName,
+  });
+
+  res.json({
+    success: true,
+    message: "OTP requested",
+    ...result,
+  });
 };
 
 export const verifySignup = async (req, res) => {
   const { phone, code } = req.body ?? {};
 
-  if (await ownerExists()) throw signupClosed();
-
-  // Consumes the OTP; the record carries the name saved at request time
-  const record = await verifyOtp({ phone, purpose: "signup", code });
+  const record = await verifyOtp({
+    phone,
+    purpose: "signup",
+    code,
+  });
 
   let user;
+
   try {
     user = await User.create({
       name: record.name,
       phone: record.phone,
-      role: "owner",
+      role: "member",
     });
   } catch (error) {
     if (error.code === 11000) {
-      // Phone clash, or another signup became owner a moment before this one
-      throw error.keyPattern?.phone
-        ? new AppError("This number is already registered. Please log in.", 409)
-        : signupClosed();
+      throw new AppError(
+        "This number is already registered. Please log in.",
+        409
+      );
     }
+
     throw error;
   }
 
@@ -83,6 +109,7 @@ export const verifySignup = async (req, res) => {
   await user.save();
 
   const tokens = await issueTokens(user);
+
   sendSession(res, user, tokens, 201);
 };
 

@@ -24,10 +24,10 @@ const userSchema = new mongoose.Schema(
       match: [/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"],
     },
     role: {
-      type: String,
-      enum: ["owner", "staff"],
-      default: "staff",
-    },
+  type: String,
+  enum: ["owner", "staff", "member"],
+  default: "member",
+},
     isActive: { type: Boolean, default: true },
     lastLoginAt: Date,
     // Hashed refresh tokens, one per logged-in device

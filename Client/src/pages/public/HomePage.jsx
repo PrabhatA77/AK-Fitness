@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import {
   Dumbbell,
@@ -31,6 +32,7 @@ const features = [
 const cta =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-sharp bg-[#C80E0E] px-5 py-3 font-display text-sm font-bold uppercase text-white hover:bg-[#B00C0C]";
 const HomePage = () => {
+  // const navigate = useNavigate();
   const reduce = useReducedMotion();
   const { isAuthenticated, isInitializing } = useAuthStore();
   const path = isAuthenticated ? "/dashboard" : "/signup";

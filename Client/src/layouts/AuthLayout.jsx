@@ -1,17 +1,7 @@
 
 import { Link } from "react-router-dom";
-
-import {
-  motion,
-  MotionConfig,
-  useReducedMotion,
-} from "motion/react";
-
-import {
-  ArrowLeft,
-  Dumbbell,
-  ShieldCheck,
-} from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { ArrowLeft, Dumbbell, ShieldCheck } from "lucide-react";
 
 import Logo from "../components/common/Logo";
 import ThemeToggle from "../components/common/ThemeToggle";
@@ -25,163 +15,103 @@ const AuthLayout = ({ children }) => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div
-        className="
-          grid h-dvh overflow-hidden
-          bg-primary text-heading
-          lg:grid-cols-2
-        "
-      >
-        {/* Desktop Branding Panel */}
+    <div className="grid h-dvh grid-rows-[minmax(0,1fr)] overflow-hidden bg-primary text-heading lg:grid-cols-2">
 
-        <aside
-          className="
-            relative isolate hidden
-            min-h-0 overflow-hidden
-            bg-[#0D0E10] text-white
-            lg:flex lg:flex-col
-            lg:justify-between lg:p-10
-          "
+      {/* Desktop branding */}
+      <aside className="relative hidden min-h-0 flex-col justify-between overflow-y-auto bg-[#0D0E10] p-10 text-white lg:flex">
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(242,22,22,0.22),transparent_60%)]"
+        />
+
+        <p className="relative font-display text-xl font-bold tracking-widest">
+          AK <span className="text-[#FF1E1E]">FITNESS</span>
+        </p>
+
+        <motion.div
+          variants={
+            shouldReduceMotion
+              ? reducedMotionVariants
+              : fadeUp
+          }
+          initial={shouldReduceMotion ? false : "hidden"}
+          animate="visible"
+          className="relative py-6"
         >
-          <div
+          <Dumbbell
+            size={64}
+            className="mb-5 text-[#FF1E1E]"
             aria-hidden="true"
-            className="
-              absolute inset-0 -z-10
-              bg-[radial-gradient(ellipse_at_top_right,rgba(242,22,22,0.22),transparent_60%)]
-            "
           />
 
-          <p className="font-display text-xl font-bold tracking-widest">
-            AK <span className="text-[#FF1E1E]">FITNESS</span>
+          <h2 className="text-4xl leading-tight xl:text-5xl">
+            Strength.
+            <span className="block text-[#FF4242]">
+              Discipline.
+            </span>
+            Performance.
+          </h2>
+
+          <p className="mt-4 max-w-md text-sm text-[#B8C0CC]">
+            Build strength, consistency and confidence.
+            Your fitness journey starts here.
           </p>
+        </motion.div>
 
-          <motion.div
-            variants={
-              shouldReduceMotion
-                ? reducedMotionVariants
-                : fadeUp
-            }
-            initial={shouldReduceMotion ? false : "hidden"}
-            animate="visible"
+        <p className="relative text-xs text-[#B8C0CC]">
+          AK Fitness — Built for Strength.
+        </p>
+      </aside>
+
+      {/* Authentication panel */}
+      <div className="flex min-h-0 min-w-0 flex-col">
+
+        <header className="flex shrink-0 items-center justify-between px-4 py-2 sm:px-6">
+
+          <Link
+            to="/"
+            className="flex min-h-11 items-center gap-2 text-sm text-muted hover:text-heading"
           >
-            <Dumbbell
-              size={64}
-              strokeWidth={1.2}
-              className="mb-5 text-[#FF1E1E]"
-              aria-hidden="true"
-            />
+            <ArrowLeft size={18} />
+            Home
+          </Link>
 
-            <p className="mb-3 text-xs uppercase tracking-widest text-[#B8C0CC]">
-              Built for performance
-            </p>
+          <Logo size="sm" />
 
-            <h2 className="text-4xl leading-tight xl:text-5xl">
-              Strength.
+          <ThemeToggle />
+        </header>
 
-              <span className="block text-[#FF4242]">
-                Discipline.
-              </span>
+        {/* Form area */}
+        <main className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-6">
 
-              Performance.
-            </h2>
+          <div className="flex min-h-full flex-col py-3">
 
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-[#B8C0CC]">
-              Your fitness journey starts here.
-              Build strength, consistency and confidence.
-            </p>
-          </motion.div>
+            <div className="mx-auto my-auto w-full max-w-md">
 
-          <p className="flex items-center gap-2 text-xs text-[#B8C0CC]">
-            <ShieldCheck
-              size={16}
-              className="text-[#FF4242]"
-              aria-hidden="true"
-            />
-
-            Secure AK Fitness Platform
-          </p>
-        </aside>
-
-        {/* Authentication Panel */}
-
-        <div className="flex min-h-0 min-w-0 flex-col">
-
-          {/* Fixed-height header */}
-
-          <header className="flex shrink-0 items-center justify-between px-4 py-2 sm:px-6">
-            <Link
-              to="/"
-              className="
-                inline-flex min-h-11
-                items-center gap-2
-                text-sm font-medium
-                text-muted hover:text-heading
-              "
-            >
-              <ArrowLeft size={18} />
-              Back to Home
-            </Link>
-
-            <ThemeToggle />
-          </header>
-
-          {/* Scroll only when content cannot fit */}
-
-          <main
-            className="
-              min-h-0 flex-1
-              overflow-y-auto
-              overscroll-contain
-              px-4 sm:px-6
-            "
-          >
-            <div
-              className="
-                flex min-h-full
-                flex-col items-center
-                justify-center py-3
-              "
-            >
-              <div className="w-full max-w-md">
-
-                <div className="mb-2 flex justify-center">
-                  <Logo size="sm" />
-                </div>
-
-                <div
-                  className="
-                    rounded-sharp
-                    sm:border sm:border-border
-                    sm:bg-secondary sm:p-5
-                  "
-                >
-                  {children}
-                </div>
-
-                <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-muted">
-                  <ShieldCheck
-                    size={15}
-                    className="text-accent"
-                    aria-hidden="true"
-                  />
-
-                  Secure passwordless authentication
-                </div>
-
+              <div className="rounded-sharp sm:border sm:border-border sm:bg-secondary sm:p-5">
+                {children}
               </div>
+
+              <p className="mt-3 flex items-center justify-center gap-2 text-xs text-muted">
+                <ShieldCheck
+                  size={15}
+                  className="text-accent"
+                  aria-hidden="true"
+                />
+                Secure passwordless authentication
+              </p>
+
             </div>
-          </main>
+          </div>
+        </main>
 
-          {/* Compact footer */}
+        <footer className="shrink-0 px-4 py-2 text-center text-xs text-muted">
+          © {new Date().getFullYear()} AK Fitness
+        </footer>
 
-          <footer className="shrink-0 px-4 py-3 text-center text-[11px] text-muted">
-            © {new Date().getFullYear()} AK Fitness.
-            All rights reserved.
-          </footer>
-        </div>
       </div>
-    </MotionConfig>
+    </div>
   );
 };
 

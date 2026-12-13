@@ -13,7 +13,7 @@ import {
   Smartphone,
   ArrowRight,
   AlertCircle,
-  Info,
+  
 } from "lucide-react";
 
 import AuthLayout from "../../layouts/AuthLayout";
@@ -136,43 +136,22 @@ const SignupPage = () => {
         animate="visible"
       >
         <p className="mb-3 font-display text-xs font-bold uppercase tracking-[0.2em] text-[#C80E0E] dark:text-[#FF4242]">
-          First-Time Setup
+          Start Your Journey
         </p>
 
         <h1 className="text-3xl leading-tight sm:text-4xl">
-          Register As
+          Create Your
 
           <span className="block text-[#C80E0E] dark:text-[#FF4242]">
-            Owner.
+            Account.
           </span>
         </h1>
 
         <p className="mt-4 text-sm leading-relaxed text-muted">
-          Create the primary administrator account
-          for AK Fitness.
+          Join AK Fitness and start your fitness journey.
         </p>
 
         {/* Registration information */}
-
-        <div
-          className="
-            mt-5 flex items-start gap-3
-            rounded-sharp border border-border
-            bg-primary p-3
-          "
-        >
-          <Info
-            size={18}
-            className="mt-0.5 shrink-0 text-accent"
-            aria-hidden="true"
-          />
-
-          <p className="text-xs leading-relaxed text-muted">
-            Owner registration is available only
-            during initial setup. Additional staff
-            accounts are managed by the owner.
-          </p>
-        </div>
 
         <form
           onSubmit={handleSubmit}
@@ -257,7 +236,7 @@ const SignupPage = () => {
               formData.phone.length !== 10
             }
           >
-            Create Owner Account
+            Send OTP
           </Button>
         </form>
 

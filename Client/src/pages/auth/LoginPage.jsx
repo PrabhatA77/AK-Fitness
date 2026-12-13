@@ -198,7 +198,7 @@ const LoginPage = () => {
         <div className="mt-8 border-t border-border pt-6 text-center">
 
           <p className="text-sm text-muted">
-            Setting up AK Fitness for the first time?
+            Don't have an account?
           </p>
 
           <Link
@@ -213,7 +213,7 @@ const LoginPage = () => {
               dark:text-[#FF4242]
             "
           >
-            Register as Owner
+            Create an Account
           </Link>
         </div>
       </motion.div>
