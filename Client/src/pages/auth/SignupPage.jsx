@@ -13,11 +13,9 @@ import {
   Smartphone,
   ArrowRight,
   AlertCircle,
-  
 } from "lucide-react";
 
 import AuthLayout from "../../layouts/AuthLayout";
-
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 
@@ -30,7 +28,6 @@ import {
 
 const SignupPage = () => {
   const navigate = useNavigate();
-
   const shouldReduceMotion = useReducedMotion();
 
   const [formData, setFormData] = useState({
@@ -40,25 +37,11 @@ const SignupPage = () => {
 
   const [fieldErrors, setFieldErrors] = useState({});
 
-  const requestOtp = useAuthStore(
-    (state) => state.requestOtp
-  );
-
-  const isLoading = useAuthStore(
-    (state) => state.isLoading
-  );
-
-  const isInitializing = useAuthStore(
-    (state) => state.isInitializing
-  );
-
-  const error = useAuthStore(
-    (state) => state.error
-  );
-
-  const clearError = useAuthStore(
-    (state) => state.clearError
-  );
+  const requestOtp = useAuthStore((state) => state.requestOtp);
+  const isLoading = useAuthStore((state) => state.isLoading);
+  const isInitializing = useAuthStore((state) => state.isInitializing);
+  const error = useAuthStore((state) => state.error);
+  const clearError = useAuthStore((state) => state.clearError);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -87,16 +70,13 @@ const SignupPage = () => {
     const cleanName = formData.name.trim();
 
     if (cleanName.length < 2) {
-      errors.name =
-        "Name must contain at least 2 characters.";
+      errors.name = "Name must contain at least 2 characters.";
     } else if (cleanName.length > 60) {
-      errors.name =
-        "Name cannot exceed 60 characters.";
+      errors.name = "Name cannot exceed 60 characters.";
     }
 
     if (!/^[6-9]\d{9}$/.test(formData.phone)) {
-      errors.phone =
-        "Enter a valid 10-digit mobile number.";
+      errors.phone = "Enter a valid 10-digit mobile number.";
     }
 
     setFieldErrors(errors);
@@ -106,6 +86,8 @@ const SignupPage = () => {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (isLoading || isInitializing) return;
 
     clearError();
 
@@ -130,16 +112,16 @@ const SignupPage = () => {
             ? reducedMotionVariants
             : fadeUp
         }
-        initial={
-          shouldReduceMotion ? false : "hidden"
-        }
+        initial={shouldReduceMotion ? false : "hidden"}
         animate="visible"
       >
-        <p className="mb-3 font-display text-xs font-bold uppercase tracking-[0.2em] text-[#C80E0E] dark:text-[#FF4242]">
+        {/* Heading */}
+
+        <p className="mb-2 font-display text-xs font-bold uppercase tracking-[0.2em] text-[#C80E0E] dark:text-[#FF4242]">
           Start Your Journey
         </p>
 
-        <h1 className="text-3xl leading-tight sm:text-4xl">
+        <h1 className="text-2xl leading-tight sm:text-3xl">
           Create Your
 
           <span className="block text-[#C80E0E] dark:text-[#FF4242]">
@@ -147,16 +129,16 @@ const SignupPage = () => {
           </span>
         </h1>
 
-        <p className="mt-4 text-sm leading-relaxed text-muted">
+        <p className="mt-2 text-sm leading-relaxed text-muted">
           Join AK Fitness and start your fitness journey.
         </p>
 
-        {/* Registration information */}
+        {/* Signup form */}
 
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="mt-6 space-y-5"
+          className="mt-4 space-y-3"
         >
           <Input
             label="Full Name"
@@ -187,6 +169,8 @@ const SignupPage = () => {
             disabled={isLoading || isInitializing}
             required
           />
+
+          {/* Server error */}
 
           <AnimatePresence initial={false}>
             {error && (
@@ -225,7 +209,7 @@ const SignupPage = () => {
 
           <Button
             type="submit"
-            size="lg"
+            size="md"
             fullWidth
             rightIcon={ArrowRight}
             isLoading={isLoading}
@@ -240,16 +224,18 @@ const SignupPage = () => {
           </Button>
         </form>
 
-        <div className="mt-8 border-t border-border pt-6 text-center">
+        {/* Login navigation */}
+
+        <div className="mt-4 border-t border-border pt-3 text-center">
           <p className="text-sm text-muted">
-            Already registered?
+            Already have an account?
           </p>
 
           <Link
             to="/login"
             onClick={clearError}
             className="
-              mt-2 inline-flex min-h-11
+              inline-flex min-h-11
               items-center
               text-sm font-semibold
               text-[#C80E0E]

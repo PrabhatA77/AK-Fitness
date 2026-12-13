@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 
 import AuthLayout from "../../layouts/AuthLayout";
-
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
 
@@ -28,31 +27,16 @@ import {
 
 const LoginPage = () => {
   const navigate = useNavigate();
-
   const shouldReduceMotion = useReducedMotion();
 
   const [phone, setPhone] = useState("");
   const [phoneError, setPhoneError] = useState("");
 
-  const requestOtp = useAuthStore(
-    (state) => state.requestOtp
-  );
-
-  const isLoading = useAuthStore(
-    (state) => state.isLoading
-  );
-
-  const isInitializing = useAuthStore(
-    (state) => state.isInitializing
-  );
-
-  const error = useAuthStore(
-    (state) => state.error
-  );
-
-  const clearError = useAuthStore(
-    (state) => state.clearError
-  );
+  const requestOtp = useAuthStore((state) => state.requestOtp);
+  const isLoading = useAuthStore((state) => state.isLoading);
+  const isInitializing = useAuthStore((state) => state.isInitializing);
+  const error = useAuthStore((state) => state.error);
+  const clearError = useAuthStore((state) => state.clearError);
 
   const handlePhoneChange = (event) => {
     const value = event.target.value
@@ -67,13 +51,12 @@ const LoginPage = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
+    if (isLoading || isInitializing) return;
+
     clearError();
 
     if (!/^[6-9]\d{9}$/.test(phone)) {
-      setPhoneError(
-        "Enter a valid 10-digit mobile number."
-      );
-
+      setPhoneError("Enter a valid 10-digit mobile number.");
       return;
     }
 
@@ -95,18 +78,16 @@ const LoginPage = () => {
             ? reducedMotionVariants
             : fadeUp
         }
-        initial={
-          shouldReduceMotion ? false : "hidden"
-        }
+        initial={shouldReduceMotion ? false : "hidden"}
         animate="visible"
       >
         {/* Heading */}
 
-        <p className="mb-3 font-display text-xs font-bold uppercase tracking-[0.2em] text-[#C80E0E] dark:text-[#FF4242]">
+        <p className="mb-2 font-display text-xs font-bold uppercase tracking-[0.2em] text-[#C80E0E] dark:text-[#FF4242]">
           Secure Access
         </p>
 
-        <h1 className="text-3xl leading-tight sm:text-4xl">
+        <h1 className="text-2xl leading-tight sm:text-3xl">
           Welcome
 
           <span className="block text-[#C80E0E] dark:text-[#FF4242]">
@@ -114,9 +95,9 @@ const LoginPage = () => {
           </span>
         </h1>
 
-        <p className="mt-4 text-sm leading-relaxed text-muted">
-          Enter your registered mobile number
-          to access your AK Fitness account.
+        <p className="mt-2 text-sm leading-relaxed text-muted">
+          Enter your registered mobile number to access
+          your AK Fitness account.
         </p>
 
         {/* Login form */}
@@ -124,7 +105,7 @@ const LoginPage = () => {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="mt-8 space-y-5"
+          className="mt-4 space-y-3"
         >
           <Input
             label="Mobile Number"
@@ -182,7 +163,7 @@ const LoginPage = () => {
 
           <Button
             type="submit"
-            size="lg"
+            size="md"
             fullWidth
             rightIcon={ArrowRight}
             isLoading={isLoading}
@@ -195,8 +176,7 @@ const LoginPage = () => {
 
         {/* Signup navigation */}
 
-        <div className="mt-8 border-t border-border pt-6 text-center">
-
+        <div className="mt-4 border-t border-border pt-3 text-center">
           <p className="text-sm text-muted">
             Don't have an account?
           </p>
@@ -205,7 +185,7 @@ const LoginPage = () => {
             to="/signup"
             onClick={clearError}
             className="
-              mt-2 inline-flex min-h-11
+              inline-flex min-h-11
               items-center
               text-sm font-semibold
               text-[#C80E0E]

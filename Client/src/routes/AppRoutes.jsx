@@ -4,27 +4,36 @@ import { useEffect } from "react";
 import {
   Routes,
   Route,
+  Link,
   useLocation,
 } from "react-router-dom";
 
 import PublicLayout from "../layouts/PublicLayout";
 
+// Public pages
 import HomePage from "../pages/public/HomePage";
 import NotFoundPage from "../pages/public/NotFoundPage";
 
+// Authentication pages
 import LoginPage from "../pages/auth/LoginPage";
 import SignupPage from "../pages/auth/SignupPage";
 import VerifyOtpPage from "../pages/auth/VerifyOtpPage";
 
+// Dashboard pages
 import DashboardPage from "../pages/dashboard/DashboardPage";
-
 import MemberDashboardPage from "../pages/dashboard/MemberDashboardPage";
+
+// Authentication store
 import useAuthStore from "../store/useAuthStore";
 
+// Route guards
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 
-// Reset scroll position when navigating between pages
+// ==============================
+// SCROLL MANAGEMENT
+// ==============================
+
 const ScrollToTop = () => {
   const { pathname, hash } = useLocation();
 
@@ -50,15 +59,54 @@ const ScrollToTop = () => {
   return null;
 };
 
+// ==============================
+// ROLE-BASED DASHBOARD
+// ==============================
+
 const DashboardRouter = () => {
   const user = useAuthStore((state) => state.user);
 
+  // Member dashboard
   if (user?.role === "member") {
     return <MemberDashboardPage />;
   }
 
-  return <DashboardPage />;
+  // Owner and staff dashboard
+  if (["owner", "staff"].includes(user?.role)) {
+    return <DashboardPage />;
+  }
+
+  // Unknown or unauthorized role
+  return (
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-primary px-4 text-center text-heading">
+      <h1 className="text-3xl text-[#C80E0E] dark:text-[#FF4242]">
+        Access Denied
+      </h1>
+
+      <p className="mt-3 text-sm text-muted">
+        You do not have permission to access this page.
+      </p>
+
+      <Link
+        to="/"
+        className="
+          mt-5 inline-flex min-h-11
+          items-center justify-center
+          rounded-sharp bg-[#C80E0E]
+          px-5 py-3 font-display
+          text-sm font-bold uppercase text-white
+          hover:bg-[#B00C0C]
+        "
+      >
+        Back to Home
+      </Link>
+    </div>
+  );
 };
+
+// ==============================
+// APPLICATION ROUTES
+// ==============================
 
 const AppRoutes = () => {
   return (
@@ -80,7 +128,6 @@ const AppRoutes = () => {
         {/* Unauthenticated users only */}
 
         <Route element={<PublicRoute />}>
-
           <Route
             path="/login"
             element={<LoginPage />}
@@ -95,18 +142,15 @@ const AppRoutes = () => {
             path="/verify-otp"
             element={<VerifyOtpPage />}
           />
-
         </Route>
 
         {/* Authenticated users only */}
 
         <Route element={<ProtectedRoute />}>
-
           <Route
-  path="/dashboard"
-  element={<DashboardRouter />}
-/>
-
+            path="/dashboard"
+            element={<DashboardRouter />}
+          />
         </Route>
 
         {/* Page not found */}
