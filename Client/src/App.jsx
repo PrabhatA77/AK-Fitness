@@ -1,12 +1,16 @@
 
-import PublicLayout from "./layouts/PublicLayout";
-import HomePage from "./pages/public/HomePage";
+import { BrowserRouter } from "react-router-dom";
+import { MotionConfig } from "motion/react";
+
+import AppRoutes from "./routes/AppRoutes";
 
 function App() {
   return (
-    <PublicLayout>
-      <HomePage />
-    </PublicLayout>
+    <BrowserRouter>
+      <MotionConfig reducedMotion="user">
+        <AppRoutes />
+      </MotionConfig>
+    </BrowserRouter>
   );
 }
 

@@ -1,10 +1,11 @@
+import { Link } from "react-router-dom";
+
+import { LogIn, LayoutDashboard } from "lucide-react";
+
+import useAuthStore from "../../store/useAuthStore";
 
 import { useState, useEffect } from "react";
-import {
-  motion,
-  AnimatePresence,
-  useReducedMotion,
-} from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
 import { Menu, X, ArrowRight } from "lucide-react";
 
@@ -12,10 +13,7 @@ import Logo from "../common/Logo";
 import ThemeToggle from "../common/ThemeToggle";
 import Button from "../ui/Button";
 
-import {
-  mobileMenu,
-  reducedMotionVariants,
-} from "../../utils/animations";
+import { mobileMenu, reducedMotionVariants } from "../../utils/animations";
 
 const navLinks = [
   { label: "Home", href: "#home" },
@@ -71,6 +69,16 @@ const Navbar = () => {
     window.location.hash = "membership";
   };
 
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  const isInitializing = useAuthStore((state) => state.isInitializing);
+
+  const authPath = isAuthenticated ? "/dashboard" : "/login";
+
+  const authLabel = isAuthenticated ? "Dashboard" : "Login";
+
+  const AuthIcon = isAuthenticated ? LayoutDashboard : LogIn;
+
   return (
     <header
       className={`
@@ -79,9 +87,7 @@ const Navbar = () => {
         transition-colors duration-200
         motion-reduce:transition-none
         ${
-          isScrolled
-            ? "bg-primary/95 backdrop-blur-md shadow-sm"
-            : "bg-primary"
+          isScrolled ? "bg-primary/95 backdrop-blur-md shadow-sm" : "bg-primary"
         }
       `}
     >
@@ -93,11 +99,7 @@ const Navbar = () => {
         "
       >
         {/* Brand logo */}
-        <a
-          href="#home"
-          onClick={closeMenu}
-          aria-label="AK Fitness home"
-        >
+        <a href="#home" onClick={closeMenu} aria-label="AK Fitness home">
           <Logo size="sm" />
         </a>
 
@@ -137,6 +139,52 @@ const Navbar = () => {
         <div className="flex items-center gap-2 sm:gap-3">
           <ThemeToggle />
 
+          {!isInitializing && (
+            <Link
+              to={authPath}
+              onClick={closeMenu}
+              className="
+      inline-flex h-11
+      items-center justify-center gap-2
+      rounded-sharp
+      border border-border bg-secondary
+      px-3 text-heading
+      transition-colors
+      hover:border-accent
+      touch-manipulation
+    "
+              aria-label={authLabel}
+            >
+              <AuthIcon size={18} aria-hidden="true" />
+
+              <span className="hidden font-display text-xs font-bold uppercase sm:inline">
+                {authLabel}
+              </span>
+            </Link>
+          )}
+
+          {!isInitializing && (
+            <Link
+              to={authPath}
+              onClick={closeMenu}
+              className="
+      flex min-h-12
+      items-center justify-center gap-2
+      rounded-sharp
+      border border-border
+      bg-secondary px-4 py-3
+      font-display text-sm font-bold
+      uppercase text-heading
+      hover:border-accent
+      touch-manipulation
+    "
+            >
+              <AuthIcon size={19} aria-hidden="true" />
+
+              {isAuthenticated ? "Open Dashboard" : "Staff / Owner Login"}
+            </Link>
+          )}
+
           <Button
             size="sm"
             rightIcon={ArrowRight}
@@ -151,18 +199,12 @@ const Navbar = () => {
             id="mobile-menu-toggle"
             type="button"
             aria-label={
-              isMenuOpen
-                ? "Close navigation menu"
-                : "Open navigation menu"
+              isMenuOpen ? "Close navigation menu" : "Open navigation menu"
             }
             aria-expanded={isMenuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setIsMenuOpen((prev) => !prev)}
-            whileTap={
-              shouldReduceMotion
-                ? undefined
-                : { scale: 0.92 }
-            }
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
             className="
               flex h-11 w-11
               items-center justify-center
@@ -175,9 +217,7 @@ const Navbar = () => {
               <motion.span
                 key={isMenuOpen ? "close" : "menu"}
                 initial={
-                  shouldReduceMotion
-                    ? false
-                    : { opacity: 0, rotate: -45 }
+                  shouldReduceMotion ? false : { opacity: 0, rotate: -45 }
                 }
                 animate={{ opacity: 1, rotate: 0 }}
                 exit={{
@@ -205,11 +245,7 @@ const Navbar = () => {
           <motion.nav
             id="mobile-navigation"
             aria-label="Mobile navigation"
-            variants={
-              shouldReduceMotion
-                ? reducedMotionVariants
-                : mobileMenu
-            }
+            variants={shouldReduceMotion ? reducedMotionVariants : mobileMenu}
             initial="hidden"
             animate="visible"
             exit="exit"
