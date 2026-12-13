@@ -1,6 +1,7 @@
 
 import { useEffect, useRef } from "react";
 import { Link, NavLink } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import {
   motion,
@@ -24,6 +25,7 @@ import {
 } from "../../config/dashboardNav";
 
 const MobileNav = () => {
+  const { t } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
 
   const role = useAuthStore(
@@ -207,7 +209,7 @@ const MobileNav = () => {
                       />
 
                       <span className="flex-1">
-                        {item.label}
+                        {t(`nav.${item.label}`)}
                       </span>
 
                       <Lock
@@ -238,7 +240,7 @@ const MobileNav = () => {
                   >
                     <Icon size={20} aria-hidden="true" />
 
-                    {item.label}
+                    {t(`nav.${item.label}`)}
                   </NavLink>
                 );
               })}
@@ -300,13 +302,13 @@ const MobileNav = () => {
                 <div
                   key={item.path}
                   aria-disabled="true"
-                  title={`${item.label} — Coming soon`}
+                  title={`${t(`nav.${item.label}`)} — Coming soon`}
                   className={`${baseClass} text-muted opacity-50`}
                 >
                   <Icon size={22} aria-hidden="true" />
 
                   <span className="max-w-full truncate">
-                    {item.label}
+                    {t(`nav.${item.label}`)}
                   </span>
 
                   <span className="sr-only">
@@ -355,7 +357,7 @@ const MobileNav = () => {
                     />
 
                     <span className="max-w-full truncate">
-                      {item.label}
+                      {t(`nav.${item.label}`)}
                     </span>
                   </>
                 )}

@@ -1,8 +1,8 @@
-
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "./index.css";
+import { i18nReady } from "./i18n/index.js";
 
 import App from "./App.jsx";
 
@@ -15,8 +15,11 @@ useThemeStore.getState().initializeTheme();
 // Restore authentication session
 useAuthStore.getState().initializeAuth();
 
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
+// Initialize translations before rendering
+i18nReady.then(() => {
+  createRoot(document.getElementById("root")).render(
+    <StrictMode>
+      <App />
+    </StrictMode>
+  );
+});

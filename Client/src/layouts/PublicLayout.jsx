@@ -3,8 +3,10 @@ import { MotionConfig } from "motion/react";
 
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
+import { useTranslation } from "react-i18next";
 
 const PublicLayout = ({ children }) => {
+  const { t } = useTranslation();
   return (
     <MotionConfig reducedMotion="user">
       <div
@@ -23,7 +25,7 @@ const PublicLayout = ({ children }) => {
             focus:p-3 focus:text-heading
           "
         >
-          Skip to main content
+          {t("common.skipMain")}
         </a>
 
         <Navbar />

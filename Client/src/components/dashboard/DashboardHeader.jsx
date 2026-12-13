@@ -1,12 +1,9 @@
-
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import LanguageToggle from "../common/LanguageToggle";
 
-import {
-  motion,
-  AnimatePresence,
-  useReducedMotion,
-} from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 
 import {
   ChevronDown,
@@ -25,6 +22,7 @@ import useDashboardStore from "../../store/useDashboardStore";
 import { getDashboardNav } from "../../config/dashboardNav";
 
 const DashboardHeader = () => {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
 
   const shouldReduceMotion = useReducedMotion();
@@ -33,9 +31,7 @@ const DashboardHeader = () => {
   const logout = useAuthStore((state) => state.logout);
   const isLoading = useAuthStore((state) => state.isLoading);
 
-  const closeMobileMenu = useDashboardStore(
-    (state) => state.closeMobileMenu
-  );
+  const closeMobileMenu = useDashboardStore((state) => state.closeMobileMenu);
 
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
@@ -44,11 +40,9 @@ const DashboardHeader = () => {
 
   const navigation = getDashboardNav(user?.role);
 
-  const currentPage = navigation.find(
-    (item) => item.path === pathname
-  );
+  const currentPage = navigation.find((item) => item.path === pathname);
 
-  const pageTitle = currentPage?.label || "Dashboard";
+  const pageTitle = t(`nav.${currentPage?.label || "Dashboard"}`);
 
   const initials =
     user?.name
@@ -77,26 +71,14 @@ const DashboardHeader = () => {
       }
     };
 
-    document.addEventListener(
-      "pointerdown",
-      handlePointerDown
-    );
+    document.addEventListener("pointerdown", handlePointerDown);
 
-    document.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener(
-        "pointerdown",
-        handlePointerDown
-      );
+      document.removeEventListener("pointerdown", handlePointerDown);
 
-      document.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isProfileOpen]);
 
@@ -141,12 +123,10 @@ const DashboardHeader = () => {
 
         <div className="hidden min-w-0 lg:block">
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
-            Workspace
+            {t("workspace.title")}
           </p>
 
-          <h2 className="mt-1 truncate text-xl tracking-wide">
-            {pageTitle}
-          </h2>
+          <h2 className="mt-1 truncate text-xl tracking-wide">{pageTitle}</h2>
         </div>
 
         {/* Mobile page title */}
@@ -158,6 +138,7 @@ const DashboardHeader = () => {
         {/* Header controls */}
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <LanguageToggle className="hidden sm:inline-flex" />
           <ThemeToggle />
 
           {/* Profile dropdown */}
@@ -166,22 +147,16 @@ const DashboardHeader = () => {
             <motion.button
               ref={triggerRef}
               type="button"
-              aria-label="Account menu"
+              aria-label={t("workspace.accountMenu")}
               aria-expanded={isProfileOpen}
               aria-controls={
-                isProfileOpen
-                  ? "dashboard-account-panel"
-                  : undefined
+                isProfileOpen ? "dashboard-account-panel" : undefined
               }
               onClick={() => {
                 closeMobileMenu();
                 setIsProfileOpen((previous) => !previous);
               }}
-              whileTap={
-                shouldReduceMotion
-                  ? undefined
-                  : { scale: 0.96 }
-              }
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
               className="
                 flex min-h-11
                 items-center gap-2
@@ -211,11 +186,11 @@ const DashboardHeader = () => {
 
               <span className="hidden max-w-28 text-left sm:block">
                 <span className="block truncate text-sm font-semibold text-heading">
-                  {user?.name || "User"}
+                  {user?.name || t("common.user")}
                 </span>
 
                 <span className="block text-[11px] capitalize text-muted">
-                  {user?.role}
+                  {t("roles." + user?.role)}
                 </span>
               </span>
 
@@ -274,9 +249,7 @@ const DashboardHeader = () => {
                       {user?.name}
                     </p>
 
-                    <p className="mt-1 text-xs text-muted">
-                      +91 {user?.phone}
-                    </p>
+                    <p className="mt-1 text-xs text-muted">+91 {user?.phone}</p>
 
                     <span
                       className="
@@ -290,7 +263,7 @@ const DashboardHeader = () => {
                       "
                     >
                       <ShieldCheck size={13} />
-                      {user?.role} Account
+                      {t("roles." + user?.role)} Account
                     </span>
                   </div>
 
@@ -310,6 +283,14 @@ const DashboardHeader = () => {
                       <ArrowUpRight size={18} />
                       Back to Website
                     </Link>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 border-t border-border p-3 sm:hidden">
+                    <span className="text-sm font-semibold text-heading">
+                      {t("common.language")}
+                    </span>
+
+                    <LanguageToggle />
                   </div>
 
                   {/* Logout */}
@@ -341,9 +322,11 @@ const DashboardHeader = () => {
                         <LogOut size={18} />
                       )}
 
-                      {isLoading
-                        ? "Signing out..."
-                        : "Sign Out"}
+                      {t(
+  isLoading
+    ? "common.signingOut"
+    : "common.signOut"
+)}
                     </button>
                   </div>
                 </motion.div>

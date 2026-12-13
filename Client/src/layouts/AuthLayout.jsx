@@ -2,6 +2,8 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, Dumbbell, ShieldCheck } from "lucide-react";
+// import { useTranslation } from "react-i18next";
+import LanguageToggle from "../components/common/LanguageToggle";
 
 import Logo from "../components/common/Logo";
 import ThemeToggle from "../components/common/ThemeToggle";
@@ -13,6 +15,8 @@ import {
 
 const AuthLayout = ({ children }) => {
   const shouldReduceMotion = useReducedMotion();
+
+  // const { t } = useTranslation();
 
   return (
     <div className="grid h-dvh grid-rows-[minmax(0,1fr)] overflow-hidden bg-primary text-heading lg:grid-cols-2">
@@ -79,7 +83,10 @@ const AuthLayout = ({ children }) => {
 
           <Logo size="sm" />
 
-          <ThemeToggle />
+          <div className="flex shrink-0 items-center gap-2">
+  <LanguageToggle />
+  <ThemeToggle />
+</div>
         </header>
 
         {/* Form area */}

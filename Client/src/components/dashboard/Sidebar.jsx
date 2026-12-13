@@ -21,7 +21,10 @@ import useDashboardStore from "../../store/useDashboardStore";
 
 import { getDashboardNav } from "../../config/dashboardNav";
 
+import { useTranslation } from "react-i18next";
+
 const Sidebar = () => {
+  const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
 
   const isCollapsed = useDashboardStore(
@@ -147,9 +150,11 @@ const Sidebar = () => {
               text-muted
             "
           >
-            {user?.role === "member"
-              ? "Member Workspace"
-              : "Management Workspace"}
+            {t(
+  user?.role === "member"
+    ? "workspace.member"
+    : "workspace.management"
+)}
           </motion.p>
         )}
       </AnimatePresence>
@@ -197,7 +202,7 @@ const Sidebar = () => {
                     {...labelAnimation}
                     className="flex-1 overflow-hidden"
                   >
-                    {item.label}
+                    {t(`nav.${item.label}`)}
                   </motion.span>
                 )}
               </AnimatePresence>
@@ -209,7 +214,7 @@ const Sidebar = () => {
             return (
               <div
                 key={item.path}
-                title={`${item.label} — Coming soon`}
+                title={`${t(`nav.${item.label}`)} — Coming soon`}
                 aria-disabled="true"
                 className={`
                   ${baseClass}
@@ -236,8 +241,8 @@ const Sidebar = () => {
               key={item.path}
               to={item.path}
               end={item.path === "/dashboard"}
-              title={item.label}
-              aria-label={item.label}
+              title={t(`nav.${item.label}`)}
+              aria-label={t(`nav.${item.label}`)}
               className={({ isActive }) => `
                 ${baseClass}
                 ${

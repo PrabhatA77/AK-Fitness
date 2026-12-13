@@ -15,6 +15,9 @@ import Button from "../ui/Button";
 
 import { mobileMenu, reducedMotionVariants } from "../../utils/animations";
 
+import { useTranslation } from "react-i18next";
+import LanguageToggle from "../common/LanguageToggle";
+
 const navLinks = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
@@ -25,6 +28,8 @@ const navLinks = [
 
 const Navbar = () => {
   const navigate = useNavigate();
+
+  const { t } = useTranslation();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -80,7 +85,9 @@ const Navbar = () => {
 
   const authPath = isAuthenticated ? "/dashboard" : "/login";
 
-  const authLabel = isAuthenticated ? "Dashboard" : "Login";
+  const authLabel = isAuthenticated
+  ? t("nav.Dashboard")
+  : t("nav.Login");
 
   const AuthIcon = isAuthenticated ? LayoutDashboard : LogIn;
 
@@ -123,7 +130,7 @@ const Navbar = () => {
                 transition-colors hover:text-heading
               "
             >
-              {link.label}
+              {t(`nav.${link.label}`)}
 
               <span
                 className="
@@ -142,7 +149,8 @@ const Navbar = () => {
 
         {/* Right controls */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <ThemeToggle />
+          <LanguageToggle className="hidden lg:inline-flex" />
+<ThemeToggle />
 
           {!isInitializing && (
             <Link
@@ -175,7 +183,7 @@ const Navbar = () => {
             onClick={handleJoin}
             className="hidden lg:inline-flex"
           >
-            Join Now
+            {t("nav.joinNow")}
           </Button>
 
           {/* Mobile menu toggle */}
@@ -243,6 +251,13 @@ const Navbar = () => {
             "
           >
             <div className="flex flex-col gap-1">
+              <div className="mb-3 flex items-center justify-between border-b border-border px-4 pb-3">
+  <span className="text-sm font-semibold text-heading">
+    {t("common.language")}
+  </span>
+
+  <LanguageToggle />
+</div>
               {navLinks.map((link) => (
                 <a
                   key={link.href}
@@ -258,7 +273,7 @@ const Navbar = () => {
                     active:bg-secondary
                   "
                 >
-                  {link.label}
+                  {t(`nav.${link.label}`)}
 
                   <ArrowRight
                     size={16}
@@ -274,7 +289,7 @@ const Navbar = () => {
                 className="mt-3"
                 onClick={handleJoin}
               >
-                Join Now
+                {t("nav.joinNow")}
               </Button>
             </div>
           </motion.nav>

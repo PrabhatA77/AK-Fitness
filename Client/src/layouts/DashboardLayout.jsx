@@ -5,6 +5,7 @@ import {
   Outlet,
   useLocation,
 } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import {
   motion,
@@ -24,6 +25,7 @@ import {
 } from "../utils/animations";
 
 const DashboardLayout = () => {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
 
   const shouldReduceMotion = useReducedMotion();
@@ -65,7 +67,7 @@ const DashboardLayout = () => {
           focus:p-3 focus:text-heading
         "
       >
-        Skip to dashboard content
+        {t("common.skipDashboard")}
       </a>
 
       {/* Desktop sidebar */}

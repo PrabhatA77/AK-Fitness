@@ -8,7 +8,10 @@ import {
 import { Sun, Moon } from "lucide-react";
 import useThemeStore from "../../store/useThemeStore";
 
+import { useTranslation } from "react-i18next";
+
 const ThemeToggle = ({ className = "" }) => {
+  const { t } = useTranslation();
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore(
     (state) => state.toggleTheme
@@ -23,15 +26,12 @@ const ThemeToggle = ({ className = "" }) => {
       type="button"
       onClick={toggleTheme}
       aria-label={
-        isDark
-          ? "Switch to light mode"
-          : "Switch to dark mode"
-      }
-      title={
-        isDark
-          ? "Switch to light mode"
-          : "Switch to dark mode"
-      }
+  t(isDark ? "common.lightMode" : "common.darkMode")
+}
+
+title={
+  t(isDark ? "common.lightMode" : "common.darkMode")
+}
       whileTap={
         shouldReduceMotion ? undefined : { scale: 0.9 }
       }
