@@ -33,6 +33,7 @@ const managementNav = [
     path: "/dashboard/memberships",
     icon: CreditCard,
     roles: ["owner", "staff"],
+    available: true,
   },
   {
     label: "Attendance",
@@ -82,6 +83,7 @@ const memberNav = [
     icon: CreditCard,
     roles: ["member"],
     mobile: true,
+    available: true,
   },
   {
     label: "Attendance",

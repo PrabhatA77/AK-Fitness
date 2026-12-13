@@ -1,12 +1,10 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useMemberStore from "../../store/useMemberStore";
+import membershipService from "../../services/membership.service";
+import useMembershipQuery from "../../hooks/useMembershipQuery";
 
-import {
-  motion,
-  useReducedMotion,
-} from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 import {
   Users,
@@ -93,42 +91,34 @@ const DashboardPage = () => {
 
   const stats = useMemberStore((state) => state.stats);
 
-const isStatsLoading = useMemberStore(
-  (state) => state.isStatsLoading
-);
+  const isStatsLoading = useMemberStore((state) => state.isStatsLoading);
 
-const statsError = useMemberStore(
-  (state) => state.statsError
-);
+  const statsError = useMemberStore((state) => state.statsError);
 
-const fetchStats = useMemberStore(
-  (state) => state.fetchStats
-);
+  const fetchStats = useMemberStore((state) => state.fetchStats);
 
-useEffect(() => {
-  const controller = new AbortController();
+  const membershipStatsQuery = useMembershipQuery(membershipService.getStats);
 
-  fetchStats(controller.signal);
+  useEffect(() => {
+    const controller = new AbortController();
 
-  return () => controller.abort();
-}, [fetchStats]);
+    fetchStats(controller.signal);
+
+    return () => controller.abort();
+  }, [fetchStats]);
 
   const [isChecking, setIsChecking] = useState(false);
   const [sessionStatus, setSessionStatus] = useState("");
 
   const role = user?.role;
 
-  const visibleStats = statistics.filter(
-    (item) => item.roles.includes(role)
+  const visibleStats = statistics.filter((item) => item.roles.includes(role));
+
+  const visibleActions = quickActions.filter((item) =>
+    item.roles.includes(role),
   );
 
-  const visibleActions = quickActions.filter(
-    (item) => item.roles.includes(role)
-  );
-
-  const reveal = shouldReduceMotion
-    ? reducedMotionVariants
-    : fadeUp;
+  const reveal = shouldReduceMotion ? reducedMotionVariants : fadeUp;
 
   const container = shouldReduceMotion
     ? reducedMotionVariants
@@ -141,8 +131,7 @@ useEffect(() => {
     year: "numeric",
   }).format(new Date());
 
-  const firstName =
-    user?.name?.trim().split(/\s+/)[0] || "User";
+  const firstName = user?.name?.trim().split(/\s+/)[0] || "User";
 
   const handleCheckSession = async () => {
     if (isChecking || isLoading) return;
@@ -156,7 +145,7 @@ useEffect(() => {
       setSessionStatus(
         currentUser
           ? "Session verified successfully."
-          : "Unable to verify your session."
+          : "Unable to verify your session.",
       );
     } finally {
       setIsChecking(false);
@@ -176,7 +165,6 @@ useEffect(() => {
 
       <motion.section variants={reveal}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-
           <p
             className="
               font-display text-xs font-bold
@@ -184,33 +172,26 @@ useEffect(() => {
               text-[#C80E0E] dark:text-[#FF4242]
             "
           >
-            {role === "owner"
-              ? "Owner Workspace"
-              : "Staff Workspace"}
+            {role === "owner" ? "Owner Workspace" : "Staff Workspace"}
           </p>
 
           <p className="flex items-center gap-2 text-xs text-muted">
-            <CalendarDays
-              size={15}
-              aria-hidden="true"
-            />
+            <CalendarDays size={15} aria-hidden="true" />
 
             {currentDate}
           </p>
-
         </div>
 
         <h1 className="mt-3 wrap-break-word text-3xl leading-tight sm:text-4xl xl:text-5xl">
           Welcome Back,
-
           <span className="block text-[#C80E0E] dark:text-[#FF4242]">
             {firstName}.
           </span>
         </h1>
 
         <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-          Here&apos;s your AK Fitness management overview.
-          Manage your gym from one workspace.
+          Here&apos;s your AK Fitness management overview. Manage your gym from
+          one workspace.
         </p>
       </motion.section>
 
@@ -227,29 +208,39 @@ useEffect(() => {
         "
       >
         {visibleStats.map((item) => (
-  <StatCard
-    key={item.title}
-    title={item.title}
-    icon={item.icon}
-    value={
-      item.title === "Total Members"
-        ? stats?.totalMembers ?? "—"
-        : "—"
-    }
-    description={item.description}
-    isLoading={
-      item.title === "Total Members" && isStatsLoading
-    }
-  />
-))}
+          <StatCard
+            key={item.title}
+            title={item.title}
+            icon={item.icon}
+            value={
+              item.title === "Total Members"
+                ? (stats?.totalMembers ?? "—")
+                : item.title === "Active Memberships"
+                  ? (membershipStatsQuery.data?.activeMemberships ?? "—")
+                  : "—"
+            }
+            description={item.description}
+            isLoading={
+              (item.title === "Total Members" && isStatsLoading) ||
+              (item.title === "Active Memberships" &&
+                membershipStatsQuery.isLoading)
+            }
+          />
+        ))}
       </motion.section>
 
       {statsError && (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          {statsError}
+        </p>
+      )}
+
+      {membershipStatsQuery.error && (
   <p
     role="alert"
     className="text-sm text-red-600 dark:text-red-400"
   >
-    {statsError}
+    {membershipStatsQuery.error}
   </p>
 )}
 
@@ -259,9 +250,7 @@ useEffect(() => {
 
       <motion.section variants={reveal}>
         <div className="mb-4">
-          <h2 className="text-lg tracking-wide sm:text-xl">
-            Quick Actions
-          </h2>
+          <h2 className="text-lg tracking-wide sm:text-xl">Quick Actions</h2>
 
           <p className="mt-1 text-xs text-muted">
             Access frequently used management tools.
@@ -278,11 +267,11 @@ useEffect(() => {
             const Icon = action.icon;
 
             if (action.title === "Add Member") {
-  return (
-    <Link
-      key={action.title}
-      to="/dashboard/members?add=1"
-      className="
+              return (
+                <Link
+                  key={action.title}
+                  to="/dashboard/members?add=1"
+                  className="
         block rounded-sharp
         border border-border
         bg-secondary p-4 sm:p-5
@@ -290,23 +279,19 @@ useEffect(() => {
         hover:border-accent
         active:bg-primary
       "
-    >
-      <Icon
-        size={25}
-        className="text-accent"
-        aria-hidden="true"
-      />
+                >
+                  <Icon size={25} className="text-accent" aria-hidden="true" />
 
-      <h3 className="mt-4 text-xs tracking-wide sm:text-sm">
-        Add Member
-      </h3>
+                  <h3 className="mt-4 text-xs tracking-wide sm:text-sm">
+                    Add Member
+                  </h3>
 
-      <p className="mt-2 text-[11px] text-muted">
-        Register a new gym member
-      </p>
-    </Link>
-  );
-}
+                  <p className="mt-2 text-[11px] text-muted">
+                    Register a new gym member
+                  </p>
+                </Link>
+              );
+            }
 
             return (
               <motion.div
@@ -320,28 +305,16 @@ useEffect(() => {
                 "
               >
                 <div className="flex items-center justify-between">
+                  <Icon size={25} className="text-accent" aria-hidden="true" />
 
-                  <Icon
-                    size={25}
-                    className="text-accent"
-                    aria-hidden="true"
-                  />
-
-                  <Lock
-                    size={14}
-                    className="text-muted"
-                    aria-hidden="true"
-                  />
-
+                  <Lock size={14} className="text-muted" aria-hidden="true" />
                 </div>
 
                 <h3 className="mt-4 text-xs tracking-wide sm:text-sm">
                   {action.title}
                 </h3>
 
-                <p className="mt-2 text-[11px] text-muted">
-                  Coming soon
-                </p>
+                <p className="mt-2 text-[11px] text-muted">Coming soon</p>
               </motion.div>
             );
           })}
@@ -353,7 +326,6 @@ useEffect(() => {
       ====================== */}
 
       <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
-
         {/* Recent activity */}
 
         <motion.section
@@ -365,15 +337,9 @@ useEffect(() => {
           "
         >
           <div className="flex items-center gap-3">
-            <Activity
-              size={22}
-              className="text-accent"
-              aria-hidden="true"
-            />
+            <Activity size={22} className="text-accent" aria-hidden="true" />
 
-            <h2 className="text-lg tracking-wide">
-              Recent Activity
-            </h2>
+            <h2 className="text-lg tracking-wide">Recent Activity</h2>
           </div>
 
           <div
@@ -391,10 +357,7 @@ useEffect(() => {
                 bg-primary text-muted
               "
             >
-              <Activity
-                size={27}
-                aria-hidden="true"
-              />
+              <Activity size={27} aria-hidden="true" />
             </div>
 
             <p className="mt-4 text-sm font-semibold text-heading">
@@ -402,9 +365,8 @@ useEffect(() => {
             </p>
 
             <p className="mt-2 max-w-xs text-xs leading-relaxed text-muted">
-              Member registrations, attendance and
-              payment activity will appear here once
-              those modules are connected.
+              Member registrations, attendance and payment activity will appear
+              here once those modules are connected.
             </p>
           </div>
         </motion.section>
@@ -419,12 +381,9 @@ useEffect(() => {
             bg-secondary p-5 sm:p-6
           "
         >
-          <h2 className="text-lg tracking-wide">
-            Your Account
-          </h2>
+          <h2 className="text-lg tracking-wide">Your Account</h2>
 
           <div className="mt-5 flex items-center gap-3">
-
             <div
               className="
                 flex h-12 w-12 shrink-0
@@ -433,14 +392,10 @@ useEffect(() => {
                 bg-accent/10 text-accent
               "
             >
-              <UserRound
-                size={24}
-                aria-hidden="true"
-              />
+              <UserRound size={24} aria-hidden="true" />
             </div>
 
             <div className="min-w-0">
-
               <p className="wrap-break-word text-sm font-semibold text-heading">
                 {user?.name}
               </p>
@@ -448,34 +403,22 @@ useEffect(() => {
               <p className="mt-1 text-xs capitalize text-muted">
                 {role} Account
               </p>
-
             </div>
           </div>
 
           <div className="mt-5 space-y-4 border-t border-border pt-4">
-
             <div>
-              <p className="text-xs text-muted">
-                Registered Mobile
-              </p>
+              <p className="text-xs text-muted">Registered Mobile</p>
 
-              <p className="mt-1 text-sm font-medium">
-                +91 {user?.phone}
-              </p>
+              <p className="mt-1 text-sm font-medium">+91 {user?.phone}</p>
             </div>
 
             <div className="flex items-center gap-2 text-xs font-semibold text-green-700 dark:text-green-400">
-              <ShieldCheck
-                size={17}
-                aria-hidden="true"
-              />
-
+              <ShieldCheck size={17} aria-hidden="true" />
               Authenticated Account
             </div>
-
           </div>
         </motion.section>
-
       </div>
 
       {/* ======================
@@ -490,15 +433,11 @@ useEffect(() => {
         "
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-
           <div>
-            <h2 className="text-base tracking-wide">
-              Session Security
-            </h2>
+            <h2 className="text-base tracking-wide">Session Security</h2>
 
             <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">
-              Verify your current authenticated
-              session with the server.
+              Verify your current authenticated session with the server.
             </p>
           </div>
 
@@ -513,19 +452,14 @@ useEffect(() => {
           >
             Verify Session
           </Button>
-
         </div>
 
         {sessionStatus && (
-          <p
-            role="status"
-            className="mt-4 text-sm text-muted"
-          >
+          <p role="status" className="mt-4 text-sm text-muted">
             {sessionStatus}
           </p>
         )}
       </motion.section>
-
     </motion.div>
   );
 };

@@ -1,12 +1,6 @@
-
 import { useEffect } from "react";
 
-import {
-  Routes,
-  Route,
-  Link,
-  useLocation,
-} from "react-router-dom";
+import { Routes, Route, Link, useLocation } from "react-router-dom";
 
 // Layouts
 
@@ -29,6 +23,8 @@ import VerifyOtpPage from "../pages/auth/VerifyOtpPage";
 import DashboardPage from "../pages/dashboard/DashboardPage";
 import MemberDashboardPage from "../pages/dashboard/MemberDashboardPage";
 import MembersPage from "../pages/dashboard/MembersPage";
+import MembershipsPage from "../pages/dashboard/MembershipsPage";
+import MyMembershipPage from "../pages/dashboard/MyMembershipPage";
 
 // Authentication store
 
@@ -48,9 +44,7 @@ const ScrollToTop = () => {
 
   useEffect(() => {
     if (hash) {
-      const element = document.getElementById(
-        hash.slice(1)
-      );
+      const element = document.getElementById(hash.slice(1));
 
       if (element) {
         element.scrollIntoView();
@@ -132,7 +126,6 @@ const AppRoutes = () => {
       <ScrollToTop />
 
       <Routes>
-
         {/* Public website */}
 
         <Route
@@ -147,66 +140,44 @@ const AppRoutes = () => {
         {/* Unauthenticated users only */}
 
         <Route element={<PublicRoute />}>
+          <Route path="/login" element={<LoginPage />} />
 
-          <Route
-            path="/login"
-            element={<LoginPage />}
-          />
+          <Route path="/signup" element={<SignupPage />} />
 
-          <Route
-            path="/signup"
-            element={<SignupPage />}
-          />
-
-          <Route
-            path="/verify-otp"
-            element={<VerifyOtpPage />}
-          />
-
+          <Route path="/verify-otp" element={<VerifyOtpPage />} />
         </Route>
 
         {/* Authenticated users only */}
 
+        {/* Authenticated users only */}
+
         <Route element={<ProtectedRoute />}>
-
-          {/* Shared dashboard layout */}
-
-          <Route
-            path="/dashboard"
-            element={<DashboardLayout />}
-          >
-
+          <Route path="/dashboard" element={<DashboardLayout />}>
             {/* Dashboard overview */}
 
-            <Route
-              index
-              element={<DashboardRouter />}
-            />
+            <Route index element={<DashboardRouter />} />
 
-            {/* Future dashboard routes will go here */}
+            {/* Owner and staff routes */}
 
             <Route
-  element={
-    <ProtectedRoute allowedRoles={["owner", "staff"]} />
-  }
->
-  <Route
-    path="members"
-    element={<MembersPage />}
-  />
-</Route>
+              element={<ProtectedRoute allowedRoles={["owner", "staff"]} />}
+            >
+              <Route path="members" element={<MembersPage />} />
 
+              <Route path="memberships" element={<MembershipsPage />} />
+            </Route>
+
+            {/* Member-only routes */}
+
+            <Route element={<ProtectedRoute allowedRoles={["member"]} />}>
+              <Route path="my-membership" element={<MyMembershipPage />} />
+            </Route>
           </Route>
-
         </Route>
 
         {/* Page not found */}
 
-        <Route
-          path="*"
-          element={<NotFoundPage />}
-        />
-
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </>
   );
