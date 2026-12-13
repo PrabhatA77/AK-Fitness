@@ -1,11 +1,8 @@
 
 import { useState } from "react";
 
-import { Link, useNavigate } from "react-router-dom";
-
 import {
   motion,
-  MotionConfig,
   useReducedMotion,
 } from "motion/react";
 
@@ -13,16 +10,18 @@ import {
   Users,
   CreditCard,
   CalendarCheck,
+  CalendarDays,
+  Wallet,
+  UserRoundPlus,
   ChartNoAxesCombined,
-  UserRound,
+  Activity,
   ShieldCheck,
-  LogOut,
   RefreshCw,
-  ArrowLeft,
+  UserRound,
+  Lock,
 } from "lucide-react";
 
-import Logo from "../../components/common/Logo";
-import ThemeToggle from "../../components/common/ThemeToggle";
+import StatCard from "../../components/dashboard/StatCard";
 import Button from "../../components/ui/Button";
 
 import useAuthStore from "../../store/useAuthStore";
@@ -33,56 +32,97 @@ import {
   reducedMotionVariants,
 } from "../../utils/animations";
 
-const dashboardCards = [
+const statistics = [
   {
-    title: "Members",
+    title: "Total Members",
     icon: Users,
+    description: "Registered gym members",
+    roles: ["owner", "staff"],
   },
   {
-    title: "Memberships",
+    title: "Active Memberships",
     icon: CreditCard,
+    description: "Current subscriptions",
+    roles: ["owner", "staff"],
   },
   {
-    title: "Attendance",
+    title: "Today's Attendance",
     icon: CalendarCheck,
+    description: "Daily member check-ins",
+    roles: ["owner", "staff"],
   },
   {
-    title: "Revenue",
+    title: "Monthly Revenue",
+    icon: Wallet,
+    description: "Current month earnings",
+    roles: ["owner"],
+  },
+];
+
+const quickActions = [
+  {
+    title: "Add Member",
+    icon: UserRoundPlus,
+    roles: ["owner", "staff"],
+  },
+  {
+    title: "Record Attendance",
+    icon: CalendarCheck,
+    roles: ["owner", "staff"],
+  },
+  {
+    title: "Record Payment",
+    icon: Wallet,
+    roles: ["owner", "staff"],
+  },
+  {
+    title: "View Reports",
     icon: ChartNoAxesCombined,
+    roles: ["owner"],
   },
 ];
 
 const DashboardPage = () => {
-  const navigate = useNavigate();
   const shouldReduceMotion = useReducedMotion();
 
   const user = useAuthStore((state) => state.user);
-
-  const logout = useAuthStore((state) => state.logout);
-
-  const fetchUser = useAuthStore(
-    (state) => state.fetchUser
-  );
-
-  const isLoading = useAuthStore(
-    (state) => state.isLoading
-  );
-
-  const error = useAuthStore(
-    (state) => state.error
-  );
+  const fetchUser = useAuthStore((state) => state.fetchUser);
+  const isLoading = useAuthStore((state) => state.isLoading);
 
   const [isChecking, setIsChecking] = useState(false);
   const [sessionStatus, setSessionStatus] = useState("");
 
-  const handleLogout = async () => {
-    await logout();
+  const role = user?.role;
 
-    navigate("/login", { replace: true });
-  };
+  const visibleStats = statistics.filter(
+    (item) => item.roles.includes(role)
+  );
 
-  // Test the protected GET /auth/me endpoint
+  const visibleActions = quickActions.filter(
+    (item) => item.roles.includes(role)
+  );
+
+  const reveal = shouldReduceMotion
+    ? reducedMotionVariants
+    : fadeUp;
+
+  const container = shouldReduceMotion
+    ? reducedMotionVariants
+    : staggerContainer;
+
+  const currentDate = new Intl.DateTimeFormat("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date());
+
+  const firstName =
+    user?.name?.trim().split(/\s+/)[0] || "User";
+
   const handleCheckSession = async () => {
+    if (isChecking || isLoading) return;
+
     setIsChecking(true);
     setSessionStatus("");
 
@@ -92,278 +132,330 @@ const DashboardPage = () => {
       setSessionStatus(
         currentUser
           ? "Session verified successfully."
-          : "Unable to verify the session."
+          : "Unable to verify your session."
       );
-
     } finally {
       setIsChecking(false);
     }
   };
 
-  const revealVariants = shouldReduceMotion
-    ? reducedMotionVariants
-    : fadeUp;
-
-  const containerVariants = shouldReduceMotion
-    ? reducedMotionVariants
-    : staggerContainer;
-
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-svh bg-primary text-heading">
+    <motion.div
+      variants={container}
+      initial={shouldReduceMotion ? false : "hidden"}
+      animate="visible"
+      className="space-y-6 sm:space-y-8"
+    >
+      {/* ======================
+          WELCOME SECTION
+      ====================== */}
 
-        {/* Dashboard header */}
+      <motion.section variants={reveal}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
 
-        <header
-          className="
-            sticky top-0 z-50
-            border-b border-border
-            bg-primary
-          "
-        >
-          <div
+          <p
             className="
-              mx-auto flex max-w-7xl
-              items-center justify-between
-              gap-3 px-4 sm:px-6 lg:px-8
+              font-display text-xs font-bold
+              uppercase tracking-[0.2em]
+              text-[#C80E0E] dark:text-[#FF4242]
             "
           >
-            <Link to="/" aria-label="AK Fitness home">
-              <Logo size="sm" />
-            </Link>
+            {role === "owner"
+              ? "Owner Workspace"
+              : "Staff Workspace"}
+          </p>
 
-            <div className="flex items-center gap-2">
-              <ThemeToggle />
+          <p className="flex items-center gap-2 text-xs text-muted">
+            <CalendarDays
+              size={15}
+              aria-hidden="true"
+            />
 
-              <Button
-                variant="secondary"
-                size="sm"
-                leftIcon={LogOut}
-                onClick={handleLogout}
-                isLoading={isLoading}
-                loadingText="Signing out..."
-              >
-                Logout
-              </Button>
-            </div>
-          </div>
-        </header>
+            {currentDate}
+          </p>
 
-        {/* Dashboard content */}
+        </div>
 
-        <main
+        <h1 className="mt-3 wrap-break-word text-3xl leading-tight sm:text-4xl xl:text-5xl">
+          Welcome Back,
+
+          <span className="block text-[#C80E0E] dark:text-[#FF4242]">
+            {firstName}.
+          </span>
+        </h1>
+
+        <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+          Here&apos;s your AK Fitness management overview.
+          Manage your gym from one workspace.
+        </p>
+      </motion.section>
+
+      {/* ======================
+          STATISTICS
+      ====================== */}
+
+      <motion.section
+        variants={container}
+        aria-label="Gym statistics"
+        className="
+          grid grid-cols-2 gap-3
+          sm:gap-4 xl:grid-cols-4
+        "
+      >
+        {visibleStats.map((item) => (
+          <StatCard
+            key={item.title}
+            title={item.title}
+            icon={item.icon}
+            value="—"
+            description={item.description}
+          />
+        ))}
+      </motion.section>
+
+      {/* ======================
+          QUICK ACTIONS
+      ====================== */}
+
+      <motion.section variants={reveal}>
+        <div className="mb-4">
+          <h2 className="text-lg tracking-wide sm:text-xl">
+            Quick Actions
+          </h2>
+
+          <p className="mt-1 text-xs text-muted">
+            Access frequently used management tools.
+          </p>
+        </div>
+
+        <div
           className="
-            mx-auto max-w-7xl
-            px-4 py-8
-            sm:px-6 sm:py-12 lg:px-8
+            grid grid-cols-2 gap-3
+            sm:gap-4 xl:grid-cols-4
           "
         >
-          <motion.div
-            variants={containerVariants}
-            initial={
-              shouldReduceMotion ? false : "hidden"
-            }
-            animate="visible"
-            className="space-y-8"
-          >
-            {/* Welcome section */}
+          {visibleActions.map((action) => {
+            const Icon = action.icon;
 
-            <motion.section variants={revealVariants}>
-              <p className="mb-3 font-display text-xs font-bold uppercase tracking-[0.2em] text-[#C80E0E] dark:text-[#FF4242]">
-                Management Dashboard
-              </p>
-
-              <h1 className="wrap-break-word text-3xl leading-tight sm:text-4xl lg:text-5xl">
-                Welcome,
-
-                <span className="block text-[#C80E0E] dark:text-[#FF4242]">
-                  {user?.name || "User"}.
-                </span>
-              </h1>
-
-              <p className="mt-4 text-sm text-muted sm:text-base">
-                Your AK Fitness management workspace.
-              </p>
-            </motion.section>
-
-            {/* Authenticated user */}
-
-            <motion.section
-              variants={revealVariants}
-              className="
-                rounded-sharp border border-border
-                bg-secondary p-4 sm:p-6
-              "
-            >
-              <div className="flex flex-wrap items-center gap-4">
-
-                <div
-                  className="
-                    flex h-14 w-14 shrink-0
-                    items-center justify-center
-                    rounded-sharp
-                    bg-accent/10 text-accent
-                  "
-                >
-                  <UserRound
-                    size={28}
-                    aria-hidden="true"
-                  />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <h2 className="wrap-break-word text-lg tracking-wide">
-                    {user?.name}
-                  </h2>
-
-                  <p className="mt-1 text-sm text-muted">
-                    +91 {user?.phone}
-                  </p>
-
-                  <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-muted">
-                    Role: {user?.role}
-                  </p>
-                </div>
-
-                <span
-                  className="
-                    inline-flex items-center gap-1.5
-                    rounded-sharp
-                    bg-green-100 px-3 py-2
-                    text-xs font-semibold
-                    text-green-800
-                    dark:bg-green-950
-                    dark:text-green-400
-                  "
-                >
-                  <ShieldCheck
-                    size={15}
-                    aria-hidden="true"
-                  />
-
-                  Authenticated
-                </span>
-              </div>
-            </motion.section>
-
-            {/* Future dashboard modules */}
-
-            <motion.section
-              variants={containerVariants}
-              className="
-                grid grid-cols-2 gap-3
-                sm:gap-4 lg:grid-cols-4
-              "
-            >
-              {dashboardCards.map((card) => {
-                const Icon = card.icon;
-
-                return (
-                  <motion.article
-                    key={card.title}
-                    variants={revealVariants}
-                    className="
-                      min-w-0 rounded-sharp
-                      border border-border
-                      bg-secondary p-4
-                      sm:p-6
-                    "
-                  >
-                    <Icon
-                      size={25}
-                      className="mb-4 text-accent"
-                      aria-hidden="true"
-                    />
-
-                    <h3 className="text-xs tracking-wide sm:text-sm">
-                      {card.title}
-                    </h3>
-
-                    <p className="mt-3 font-display text-3xl font-bold">
-                      —
-                    </p>
-
-                    <p className="mt-2 text-xs text-muted">
-                      Coming soon
-                    </p>
-                  </motion.article>
-                );
-              })}
-            </motion.section>
-
-            {/* Authentication testing */}
-
-            <motion.section
-              variants={revealVariants}
-              className="
-                rounded-sharp border border-border
-                bg-secondary p-5 sm:p-6
-              "
-            >
-              <div className="flex items-center gap-3">
-                <ShieldCheck
-                  size={25}
-                  className="text-green-600 dark:text-green-400"
-                  aria-hidden="true"
-                />
-
-                <h2 className="text-lg tracking-wide">
-                  Authentication Status
-                </h2>
-              </div>
-
-              <p className="mt-3 text-sm leading-relaxed text-muted">
-                You are signed in. Use the button below
-                to verify your session with the backend.
-              </p>
-
-              <Button
-                variant="outline"
-                leftIcon={RefreshCw}
-                onClick={handleCheckSession}
-                isLoading={isChecking}
-                disabled={isLoading}
-                loadingText="Checking session..."
-                className="mt-5"
+            return (
+              <motion.div
+                key={action.title}
+                variants={reveal}
+                aria-disabled="true"
+                className="
+                  relative rounded-sharp
+                  border border-border
+                  bg-secondary p-4 sm:p-5
+                "
               >
-                Verify Session
-              </Button>
+                <div className="flex items-center justify-between">
 
-              {sessionStatus && (
-                <p
-                  role="status"
-                  className="mt-4 text-sm text-heading"
-                >
-                  {sessionStatus}
+                  <Icon
+                    size={25}
+                    className="text-accent"
+                    aria-hidden="true"
+                  />
+
+                  <Lock
+                    size={14}
+                    className="text-muted"
+                    aria-hidden="true"
+                  />
+
+                </div>
+
+                <h3 className="mt-4 text-xs tracking-wide sm:text-sm">
+                  {action.title}
+                </h3>
+
+                <p className="mt-2 text-[11px] text-muted">
+                  Coming soon
                 </p>
-              )}
+              </motion.div>
+            );
+          })}
+        </div>
+      </motion.section>
 
-              {error && (
-                <p
-                  role="alert"
-                  className="mt-3 text-sm text-red-700 dark:text-red-400"
-                >
-                  {error}
-                </p>
-              )}
-            </motion.section>
+      {/* ======================
+          ACTIVITY AND ACCOUNT
+      ====================== */}
 
-            <Link
-              to="/"
+      <div className="grid gap-4 xl:grid-cols-[2fr_1fr]">
+
+        {/* Recent activity */}
+
+        <motion.section
+          variants={reveal}
+          className="
+            min-w-0 rounded-sharp
+            border border-border
+            bg-secondary p-5 sm:p-6
+          "
+        >
+          <div className="flex items-center gap-3">
+            <Activity
+              size={22}
+              className="text-accent"
+              aria-hidden="true"
+            />
+
+            <h2 className="text-lg tracking-wide">
+              Recent Activity
+            </h2>
+          </div>
+
+          <div
+            className="
+              flex min-h-52 flex-col
+              items-center justify-center
+              px-4 text-center
+            "
+          >
+            <div
               className="
-                inline-flex min-h-11
-                items-center gap-2
-                text-sm font-medium
-                text-muted hover:text-heading
+                flex h-14 w-14
+                items-center justify-center
+                rounded-sharp border border-border
+                bg-primary text-muted
               "
             >
-              <ArrowLeft size={17} />
-              Back to Website
-            </Link>
-          </motion.div>
-        </main>
+              <Activity
+                size={27}
+                aria-hidden="true"
+              />
+            </div>
+
+            <p className="mt-4 text-sm font-semibold text-heading">
+              Activity feed not available yet
+            </p>
+
+            <p className="mt-2 max-w-xs text-xs leading-relaxed text-muted">
+              Member registrations, attendance and
+              payment activity will appear here once
+              those modules are connected.
+            </p>
+          </div>
+        </motion.section>
+
+        {/* Account information */}
+
+        <motion.section
+          variants={reveal}
+          className="
+            min-w-0 rounded-sharp
+            border border-border
+            bg-secondary p-5 sm:p-6
+          "
+        >
+          <h2 className="text-lg tracking-wide">
+            Your Account
+          </h2>
+
+          <div className="mt-5 flex items-center gap-3">
+
+            <div
+              className="
+                flex h-12 w-12 shrink-0
+                items-center justify-center
+                rounded-sharp
+                bg-accent/10 text-accent
+              "
+            >
+              <UserRound
+                size={24}
+                aria-hidden="true"
+              />
+            </div>
+
+            <div className="min-w-0">
+
+              <p className="wrap-break-word text-sm font-semibold text-heading">
+                {user?.name}
+              </p>
+
+              <p className="mt-1 text-xs capitalize text-muted">
+                {role} Account
+              </p>
+
+            </div>
+          </div>
+
+          <div className="mt-5 space-y-4 border-t border-border pt-4">
+
+            <div>
+              <p className="text-xs text-muted">
+                Registered Mobile
+              </p>
+
+              <p className="mt-1 text-sm font-medium">
+                +91 {user?.phone}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs font-semibold text-green-700 dark:text-green-400">
+              <ShieldCheck
+                size={17}
+                aria-hidden="true"
+              />
+
+              Authenticated Account
+            </div>
+
+          </div>
+        </motion.section>
+
       </div>
-    </MotionConfig>
+
+      {/* ======================
+          SESSION VERIFICATION
+      ====================== */}
+
+      <motion.section
+        variants={reveal}
+        className="
+          rounded-sharp border border-border
+          bg-secondary p-5 sm:p-6
+        "
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+
+          <div>
+            <h2 className="text-base tracking-wide">
+              Session Security
+            </h2>
+
+            <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">
+              Verify your current authenticated
+              session with the server.
+            </p>
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={RefreshCw}
+            isLoading={isChecking}
+            disabled={isLoading}
+            loadingText="Checking..."
+            onClick={handleCheckSession}
+          >
+            Verify Session
+          </Button>
+
+        </div>
+
+        {sessionStatus && (
+          <p
+            role="status"
+            className="mt-4 text-sm text-muted"
+          >
+            {sessionStatus}
+          </p>
+        )}
+      </motion.section>
+
+    </motion.div>
   );
 };
 

@@ -8,25 +8,33 @@ import {
   useLocation,
 } from "react-router-dom";
 
+// Layouts
+
 import PublicLayout from "../layouts/PublicLayout";
+import DashboardLayout from "../layouts/DashboardLayout";
 
 // Public pages
+
 import HomePage from "../pages/public/HomePage";
 import NotFoundPage from "../pages/public/NotFoundPage";
 
 // Authentication pages
+
 import LoginPage from "../pages/auth/LoginPage";
 import SignupPage from "../pages/auth/SignupPage";
 import VerifyOtpPage from "../pages/auth/VerifyOtpPage";
 
 // Dashboard pages
+
 import DashboardPage from "../pages/dashboard/DashboardPage";
 import MemberDashboardPage from "../pages/dashboard/MemberDashboardPage";
 
 // Authentication store
+
 import useAuthStore from "../store/useAuthStore";
 
 // Route guards
+
 import ProtectedRoute from "./ProtectedRoute";
 import PublicRoute from "./PublicRoute";
 
@@ -67,18 +75,27 @@ const DashboardRouter = () => {
   const user = useAuthStore((state) => state.user);
 
   // Member dashboard
+
   if (user?.role === "member") {
     return <MemberDashboardPage />;
   }
 
   // Owner and staff dashboard
+
   if (["owner", "staff"].includes(user?.role)) {
     return <DashboardPage />;
   }
 
   // Unknown or unauthorized role
+
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-primary px-4 text-center text-heading">
+    <div
+      className="
+        flex min-h-64 flex-col
+        items-center justify-center
+        px-4 text-center text-heading
+      "
+    >
       <h1 className="text-3xl text-[#C80E0E] dark:text-[#FF4242]">
         Access Denied
       </h1>
@@ -114,6 +131,7 @@ const AppRoutes = () => {
       <ScrollToTop />
 
       <Routes>
+
         {/* Public website */}
 
         <Route
@@ -128,6 +146,7 @@ const AppRoutes = () => {
         {/* Unauthenticated users only */}
 
         <Route element={<PublicRoute />}>
+
           <Route
             path="/login"
             element={<LoginPage />}
@@ -142,15 +161,31 @@ const AppRoutes = () => {
             path="/verify-otp"
             element={<VerifyOtpPage />}
           />
+
         </Route>
 
         {/* Authenticated users only */}
 
         <Route element={<ProtectedRoute />}>
+
+          {/* Shared dashboard layout */}
+
           <Route
             path="/dashboard"
-            element={<DashboardRouter />}
-          />
+            element={<DashboardLayout />}
+          >
+
+            {/* Dashboard overview */}
+
+            <Route
+              index
+              element={<DashboardRouter />}
+            />
+
+            {/* Future dashboard routes will go here */}
+
+          </Route>
+
         </Route>
 
         {/* Page not found */}
@@ -159,6 +194,7 @@ const AppRoutes = () => {
           path="*"
           element={<NotFoundPage />}
         />
+
       </Routes>
     </>
   );
