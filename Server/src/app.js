@@ -9,6 +9,7 @@ import memberRoutes from "./routes/member.routes.js";
 import membershipPlanRoutes from "./routes/membershipPlan.routes.js";
 import membershipRoutes from "./routes/membership.routes.js";
 import attendanceRoutes from "./routes/attendance.routes.js";
+import paymentRoutes from "./routes/payment.routes.js";
 
 import {
   notFound,
@@ -58,7 +59,7 @@ app.use("/api/auth", authRoutes);
 
 app.use("/api/members", memberRoutes);
 
-// Membership plan management
+// Membership plans
 
 app.use(
   "/api/membership-plans",
@@ -77,6 +78,13 @@ app.use(
 app.use(
   "/api/attendance",
   attendanceRoutes
+);
+
+// Payment management
+
+app.use(
+  "/api/payments",
+  paymentRoutes
 );
 
 // Error handling must remain last

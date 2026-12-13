@@ -4,6 +4,9 @@ import mongoose from "mongoose";
 import User from "../models/User.js";
 import Membership from "../models/Membership.js";
 import MembershipPlan from "../models/MembershipPlan.js";
+import {
+  getPaymentSummary,
+} from "../utils/paymentUtils.js";
 
 import AppError from "../utils/AppError.js";
 
@@ -101,8 +104,9 @@ const formatPeriod = (period, now) => {
 
     durationMonths: period.durationMonths,
 
-    priceInPaise: period.priceInPaise,
-    price: period.priceInPaise / 100,
+    ...getPaymentSummary(period),
+
+price: period.priceInPaise / 100,
 
     startDate: period.startDate,
     endDate: period.endDate,

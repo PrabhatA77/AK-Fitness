@@ -8,7 +8,6 @@ const membershipPeriodSchema = new mongoose.Schema(
       required: true,
     },
 
-    // Preserve original plan details
     planName: {
       type: String,
       required: true,
@@ -26,7 +25,15 @@ const membershipPeriodSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
-      validate: Number.isInteger,
+      validate: Number.isSafeInteger,
+    },
+
+    // Total amount received for this period
+    paidInPaise: {
+      type: Number,
+      default: 0,
+      min: 0,
+      validate: Number.isSafeInteger,
     },
 
     startDate: {
@@ -66,8 +73,6 @@ const membershipSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-
-    // Prevent conflicting concurrent renewals
     optimisticConcurrency: true,
   }
 );

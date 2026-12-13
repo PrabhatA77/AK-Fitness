@@ -8,6 +8,7 @@ import Member from "./models/Member.js";
 import MembershipPlan from "./models/MembershipPlan.js";
 import Membership from "./models/Membership.js";
 import Attendance from "./models/Attendance.js";
+import Payment from "./models/Payment.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10000;
 
@@ -23,6 +24,7 @@ const start = async () => {
   MembershipPlan.init(),
   Membership.init(),
   Attendance.init(),
+  Payment.init(),
 ]);
 
   const server = app.listen(env.port, () => {
