@@ -4,6 +4,10 @@ import app from "./app.js";
 import mongoose from "mongoose";
 import User from "./models/User.js";
 import Otp from "./models/Otp.js";
+import Member from "./models/Member.js";
+import MembershipPlan from "./models/MembershipPlan.js";
+import Membership from "./models/Membership.js";
+import Attendance from "./models/Attendance.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10000;
 
@@ -12,7 +16,14 @@ const start = async () => {
 
   // Wait until indexes exist before accepting requests: the unique phone,
   // the one-owner rule and the OTP auto-expiry all depend on them.
-  await Promise.all([User.init(), Otp.init()]);
+  await Promise.all([
+  User.init(),
+  Otp.init(),
+  Member.init(),
+  MembershipPlan.init(),
+  Membership.init(),
+  Attendance.init(),
+]);
 
   const server = app.listen(env.port, () => {
     console.log(`Server running on port ${env.port} (${env.isProd ? "production" : "development"})`);
