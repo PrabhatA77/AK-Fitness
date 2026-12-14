@@ -1,6 +1,6 @@
-
 import { ArrowUpRight, Dumbbell } from "lucide-react";
 import Logo from "../common/Logo";
+import { useTranslation } from "react-i18next";
 
 const quickLinks = [
   { label: "Home", href: "#home" },
@@ -11,13 +11,14 @@ const quickLinks = [
 ];
 
 const programs = [
-  "Strength Training",
-  "Functional Fitness",
-  "Cardio Training",
-  "Personal Training",
+  "home.programs.strength.title",
+  "footer.functionalFitness",
+  "footer.cardioTraining",
+  "home.programs.personal.title",
 ];
 
 const Footer = () => {
+  const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
 
   return (
@@ -54,17 +55,14 @@ const Footer = () => {
             </a>
 
             <p className="max-w-xs text-sm leading-relaxed text-muted">
-              Build strength, develop discipline, and
-              become the strongest version of yourself
-              with AK Fitness.
+              Build strength, develop discipline, and become the strongest
+              version of yourself with AK Fitness.
             </p>
           </div>
 
           {/* Quick links */}
           <div>
-            <h3 className="mb-5 text-base text-heading">
-              Quick Links
-            </h3>
+            <h3 className="mb-5 text-base text-heading">{t("footer.quickLinks")}</h3>
 
             <div className="flex flex-col gap-1">
               {quickLinks.map((link) => (
@@ -83,7 +81,7 @@ const Footer = () => {
                     aria-hidden="true"
                   />
 
-                  {link.label}
+                  {t(`nav.${link.label}`)}
                 </a>
               ))}
             </div>
@@ -91,14 +89,12 @@ const Footer = () => {
 
           {/* Programs */}
           <div>
-            <h3 className="mb-5 text-base text-heading">
-              Programs
-            </h3>
+            <h3 className="mb-5 text-base text-heading">{t("nav.Programs")}</h3>
 
             <div className="flex flex-col gap-1">
               {programs.map((program) => (
                 <a
-                  key={program}
+                  key={t(program)}
                   href="#programs"
                   className="
                     flex min-h-11 items-center
@@ -106,7 +102,7 @@ const Footer = () => {
                     hover:text-heading
                   "
                 >
-                  {program}
+                  {t(program)}
                 </a>
               ))}
             </div>
@@ -114,9 +110,7 @@ const Footer = () => {
 
           {/* Membership enquiry */}
           <div>
-            <h3 className="mb-5 text-base text-heading">
-              Get Started
-            </h3>
+            <h3 className="mb-5 text-base text-heading">{t("footer.getStarted")}</h3>
 
             <div className="flex items-start gap-3">
               <Dumbbell
@@ -126,8 +120,7 @@ const Footer = () => {
               />
 
               <p className="text-sm leading-relaxed text-muted">
-                Ready to start your fitness journey?
-                Explore our membership options.
+                {t("footer.membershipDescription")}
               </p>
             </div>
 
@@ -141,8 +134,7 @@ const Footer = () => {
                 hover:underline
               "
             >
-              Explore Membership
-
+              {t("footer.exploreMembership")}
               <ArrowUpRight
                 size={18}
                 className="text-accent"
@@ -163,12 +155,13 @@ const Footer = () => {
           "
         >
           <p className="text-xs text-muted">
-            © {currentYear} AK Fitness.
-            All rights reserved.
+            {t("footer.copyright", {
+  year: currentYear,
+})}
           </p>
 
           <p className="font-display text-xs font-bold uppercase tracking-widest text-heading">
-            Built for Strength.
+            {t("footer.tagline")}
           </p>
         </div>
       </div>

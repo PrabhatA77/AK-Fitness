@@ -133,5 +133,110 @@
     "upi": "UPI",
     "card": "Card",
     "bank-transfer": "Bank Transfer"
+  },
+  "home": {
+  "heroTag": "The Stronger You Starts Here",
+  "heroTitle1": "Build Strength.",
+  "heroTitle2": "Break Limits.",
+  "heroDescription": "Train with purpose. Push your limits. Transform your life with AK Fitness. Every workout brings you one step closer to a stronger version of yourself.",
+  "openDashboard": "Open Dashboard",
+  "startJourney": "Start Your Journey",
+  "explorePrograms": "Explore Programs",
+  "performanceLabel": "AK / Performance",
+  "builtDifferent": "Built Different.",
+  "tagline": "Strength. Discipline. Performance.",
+  "programTag": "Find Your Focus",
+  "programTitle1": "Train Your",
+  "programTitle2": "Way.",
+  "programDescription": "Explore training styles that support your fitness journey.",
+  "getStarted": "Get Started",
+  "whyAK": "Why AK Fitness",
+  "aboutTitle1": "More Than",
+  "aboutTitle2": "Just A Workout.",
+  "aboutDescription": "Fitness is about building a lifestyle. Whether you are starting your journey or working toward your next milestone, AK Fitness is built around strength, consistency, and personal growth.",
+  "joinCommunity": "Join Our Community",
+  "membershipTag": "Your Journey Starts Now",
+  "membershipTitle1": "Ready To",
+  "membershipTitle2": "Transform?",
+  "membershipDescription": "Take the first step toward a stronger, healthier and more disciplined lifestyle.",
+  "buildStrength": "Build Strength",
+  "improveFitness": "Improve Fitness",
+  "stayConsistent": "Stay Consistent",
+  "createAccountMessage": "Create your fitness account today. Online membership purchase is coming soon.",
+  "createAccount": "Create Account",
+  "programs": {
+    "strength": {
+      "title": "Strength Training",
+      "description": "Build muscle, improve strength, and develop physical endurance."
+    },
+    "cardio": {
+      "title": "Cardio Fitness",
+      "description": "Improve stamina, heart health, and overall fitness."
+    },
+    "functional": {
+      "title": "Functional Training",
+      "description": "Move better with exercises designed around everyday performance."
+    },
+    "personal": {
+      "title": "Personal Training",
+      "description": "Work toward your individual goals with focused training."
+    }
+  },
+  "features": {
+    "goals": {
+      "title": "Goal-Oriented Training",
+      "description": "Build a routine focused on your personal fitness goals."
+    },
+    "confidence": {
+      "title": "Train With Confidence",
+      "description": "Make consistency and proper technique part of your journey."
+    },
+    "progress": {
+      "title": "Continuous Progress",
+      "description": "Challenge yourself and develop healthier habits over time."
+    }
   }
+},
+"footer": {
+  "description": "Build strength, develop discipline, and become the strongest version of yourself with AK Fitness.",
+  "quickLinks": "Quick Links",
+  "getStarted": "Get Started",
+  "membershipDescription": "Ready to start your fitness journey? Explore our membership options.",
+  "exploreMembership": "Explore Membership",
+  "copyright": "© {{year}} AK Fitness. All rights reserved.",
+  "tagline": "Built for Strength.",
+  "functionalFitness": "Functional Fitness",
+  "cardioTraining": "Cardio Training"
+},
+"authPages": {
+  "signupTitle1": "Create Your",
+  "signupTitle2": "Account.",
+  "signupDescription": "Join AK Fitness and start your fitness journey.",
+  "fullName": "Full Name",
+  "namePlaceholder": "Enter your full name",
+  "nameTooShort": "Name must contain at least 2 characters.",
+  "nameTooLong": "Name cannot exceed 60 characters.",
+  "alreadyAccount": "Already have an account?",
+  "signIn": "Sign In",
+  "identityVerification": "Identity Verification",
+  "verifyTitle1": "Verify Your",
+  "verifyTitle2": "OTP.",
+  "verifyDescription": "Enter the 6-digit verification code sent to your mobile number.",
+  "verificationCode": "Verification Code",
+  "expiredOtp": "Verification code has expired.",
+  "expiresIn": "Code expires in",
+  "verifyOtp": "Verify OTP",
+  "noCode": "Didn't receive the code?",
+  "resendOtp": "Resend OTP",
+  "resendIn": "Resend in {{time}}",
+  "changeMobile": "Change Mobile Number",
+  "restoringSession": "Restoring session...",
+  "restoringYourSession": "Restoring your session...",
+  "checkingSession": "Checking your session...",
+  "notFoundTitle": "Lost Your Way?",
+  "notFoundDescription": "The page you are looking for does not exist or may have been moved. Get back on track with AK Fitness.",
+  "backHome": "Back to Home",
+  "accessDenied": "Access Denied",
+  "permissionDenied": "You do not have permission to access this page."
+}
 }

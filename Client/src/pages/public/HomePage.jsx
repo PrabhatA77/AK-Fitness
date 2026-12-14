@@ -1,7 +1,7 @@
-
 import { motion, useReducedMotion } from "motion/react";
 import { useNavigate } from "react-router-dom";
 import useAuthStore from "../../store/useAuthStore";
+import { useTranslation } from "react-i18next";
 
 import {
   ArrowRight,
@@ -28,30 +28,22 @@ import {
 
 const programs = [
   {
-    title: "Strength Training",
-    description:
-      "Build muscle, improve strength, and develop physical endurance.",
+    key: "strength",
     icon: Dumbbell,
     number: "01",
   },
   {
-    title: "Cardio Fitness",
-    description:
-      "Improve stamina, heart health, and overall fitness.",
+    key: "cardio",
     icon: HeartPulse,
     number: "02",
   },
   {
-    title: "Functional Training",
-    description:
-      "Move better with exercises designed around everyday performance.",
+    key: "functional",
     icon: Activity,
     number: "03",
   },
   {
-    title: "Personal Training",
-    description:
-      "Work toward your individual goals with focused training.",
+    key: "personal",
     icon: Users,
     number: "04",
   },
@@ -59,47 +51,34 @@ const programs = [
 
 const features = [
   {
-    title: "Goal-Oriented Training",
-    description:
-      "Build a routine focused on your personal fitness goals.",
+    key: "goals",
     icon: Target,
   },
   {
-    title: "Train With Confidence",
-    description:
-      "Make consistency and proper technique part of your journey.",
+    key: "confidence",
     icon: ShieldCheck,
   },
   {
-    title: "Continuous Progress",
-    description:
-      "Challenge yourself and develop healthier habits over time.",
+    key: "progress",
     icon: Zap,
   },
 ];
 
 const HomePage = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
-  const isAuthenticated = useAuthStore(
-    (state) => state.isAuthenticated
-  );
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-  const isInitializing = useAuthStore(
-    (state) => state.isInitializing
-  );
+  const isInitializing = useAuthStore((state) => state.isInitializing);
 
   const shouldReduceMotion = useReducedMotion();
 
   const handleJoin = () => {
-    navigate(
-      isAuthenticated ? "/dashboard" : "/signup"
-    );
+    navigate(isAuthenticated ? "/dashboard" : "/signup");
   };
 
-  const revealVariants = shouldReduceMotion
-    ? reducedMotionVariants
-    : fadeUp;
+  const revealVariants = shouldReduceMotion ? reducedMotionVariants : fadeUp;
 
   const containerVariants = shouldReduceMotion
     ? reducedMotionVariants
@@ -167,13 +146,10 @@ const HomePage = () => {
                 bg-secondary px-3 py-2
               "
             >
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 bg-accent"
-              />
+              <span aria-hidden="true" className="h-2 w-2 bg-accent" />
 
               <span className="text-[10px] font-semibold uppercase tracking-widest text-heading sm:text-xs">
-                The Stronger You Starts Here
+                {t("home.heroTag")}
               </span>
             </motion.div>
 
@@ -185,10 +161,10 @@ const HomePage = () => {
                 tracking-tight
               "
             >
-              Build Strength.
+              {t("home.heroTitle1")}
 
               <span className="mt-1 block text-[#C80E0E] dark:text-[#FF4242]">
-                Break Limits.
+                {t("home.heroTitle2")}
               </span>
             </motion.h1>
 
@@ -200,10 +176,9 @@ const HomePage = () => {
                 sm:text-base sm:leading-8
               "
             >
-              Train with purpose. Push your limits.
-              Transform your life with AK Fitness.
-              Every workout brings you one step closer
-              to a stronger version of yourself.
+              Train with purpose. Push your limits. Transform your life with AK
+              Fitness. Every workout brings you one step closer to a stronger
+              version of yourself.
             </motion.p>
 
             <motion.div
@@ -214,33 +189,27 @@ const HomePage = () => {
               "
             >
               <Button
-  size="lg"
-  rightIcon={ArrowRight}
-  onClick={handleJoin}
-  disabled={isInitializing}
->
-  {isAuthenticated
-    ? "Open Dashboard"
-    : "Start Your Journey"}
-</Button>
+                size="lg"
+                rightIcon={ArrowRight}
+                onClick={handleJoin}
+                disabled={isInitializing}
+              >
+                {isAuthenticated ? "Open Dashboard" : "Start Your Journey"}
+              </Button>
 
               <Button
                 variant="outline"
                 size="lg"
                 onClick={() => navigateTo("programs")}
               >
-                Explore Programs
+                {t("home.explorePrograms")}
               </Button>
             </motion.div>
           </motion.div>
 
           {/* Hero graphic */}
           <motion.div
-            variants={
-              shouldReduceMotion
-                ? reducedMotionVariants
-                : scaleIn
-            }
+            variants={shouldReduceMotion ? reducedMotionVariants : scaleIn}
             initial={shouldReduceMotion ? false : "hidden"}
             animate="visible"
             className="
@@ -273,14 +242,12 @@ const HomePage = () => {
             />
 
             <span className="absolute left-5 top-5 font-display text-xs font-bold uppercase tracking-widest text-muted">
-              AK / Performance
+              {t("home.performanceLabel")}
             </span>
 
             <motion.div
               whileHover={
-                shouldReduceMotion
-                  ? undefined
-                  : { rotate: -5, scale: 1.04 }
+                shouldReduceMotion ? undefined : { rotate: -5, scale: 1.04 }
               }
               transition={{ duration: 0.3 }}
               className="relative z-10"
@@ -300,12 +267,10 @@ const HomePage = () => {
               <div className="h-0.5 w-12 bg-accent" />
 
               <p className="mt-3 font-display text-xl font-bold uppercase tracking-wider text-heading sm:text-2xl">
-                Built Different.
+                {t("home.builtDifferent")}
               </p>
 
-              <p className="mt-1 text-xs text-muted">
-                Strength. Discipline. Performance.
-              </p>
+              <p className="mt-1 text-xs text-muted">{t("home.tagline")}</p>
             </div>
           </motion.div>
         </div>
@@ -332,20 +297,20 @@ const HomePage = () => {
             className="mb-10 text-center"
           >
             <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-heading">
-              Find Your Focus
+              {t("home.programTag")}
             </p>
 
             <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl">
-              Train Your
+              {t("home.programTitle1")}
 
               <span className="text-[#C80E0E] dark:text-[#FF4242]">
-                {" "}Way.
+                {" "}
+                {t("home.programTitle2")}
               </span>
             </h2>
 
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
-              Explore training styles that support
-              your fitness journey.
+              {t("home.programDescription")}.
             </p>
           </motion.div>
 
@@ -364,13 +329,9 @@ const HomePage = () => {
 
               return (
                 <motion.article
-                  key={program.title}
+                  key={program.key}
                   variants={revealVariants}
-                  whileHover={
-                    shouldReduceMotion
-                      ? undefined
-                      : { y: -4 }
-                  }
+                  whileHover={shouldReduceMotion ? undefined : { y: -4 }}
                   className="
                     group relative flex flex-col
                     overflow-hidden
@@ -397,11 +358,11 @@ const HomePage = () => {
                   </div>
 
                   <h3 className="text-lg leading-tight tracking-wide">
-                    {program.title}
+                    {t(`home.programs.${program.key}.title`)}
                   </h3>
 
                   <p className="mb-5 mt-3 flex-1 text-sm leading-relaxed text-muted">
-                    {program.description}
+                    {t(`home.programs.${program.key}.description`)}
                   </p>
 
                   <a
@@ -413,7 +374,7 @@ const HomePage = () => {
                       uppercase text-heading
                     "
                   >
-                    Get Started
+                    {t("home.getStarted")}
 
                     <ArrowUpRight
                       size={17}
@@ -455,36 +416,30 @@ const HomePage = () => {
             viewport={viewportOptions}
           >
             <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-heading">
-              Why AK Fitness
+              {t("home.whyAK")}
             </p>
 
             <h2 className="mt-4 text-3xl leading-tight sm:text-4xl lg:text-5xl">
-              More Than
+              {t("home.aboutTitle1")}
 
               <span className="block text-[#C80E0E] dark:text-[#FF4242]">
-                Just A Workout.
+                {t("home.aboutTitle2")}
               </span>
             </h2>
 
             <p className="mt-5 max-w-xl text-sm leading-7 text-muted sm:text-base">
-              Fitness is about building a lifestyle.
-              Whether you are starting your journey
-              or working toward your next milestone,
-              AK Fitness is built around strength,
-              consistency, and personal growth.
+              {t("home.aboutDescription")}
             </p>
 
             <Button
-  variant="outline"
-  rightIcon={ArrowRight}
-  className="mt-6"
-  onClick={handleJoin}
-  disabled={isInitializing}
->
-  {isAuthenticated
-    ? "Open Dashboard"
-    : "Join Our Community"}
-</Button>
+              variant="outline"
+              rightIcon={ArrowRight}
+              className="mt-6"
+              onClick={handleJoin}
+              disabled={isInitializing}
+            >
+              {t(isAuthenticated ? "home.openDashboard" : "home.startJourney")}
+            </Button>
           </motion.div>
 
           <motion.div
@@ -499,7 +454,7 @@ const HomePage = () => {
 
               return (
                 <motion.div
-                  key={feature.title}
+                  key={feature.key}
                   variants={revealVariants}
                   className="
                     flex items-start gap-4
@@ -520,11 +475,11 @@ const HomePage = () => {
 
                   <div>
                     <h3 className="text-base tracking-wide">
-                      {feature.title}
+                      {t(`home.features.${feature.key}.title`)}
                     </h3>
 
                     <p className="mt-2 text-sm leading-relaxed text-muted">
-                      {feature.description}
+                      {t(`home.features.${feature.key}.description`)}
                     </p>
                   </div>
                 </motion.div>
@@ -572,20 +527,19 @@ const HomePage = () => {
 
           <div className="relative">
             <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-heading">
-              Your Journey Starts Now
+              {t("home.membershipTag")}
             </p>
 
             <h2 className="mt-4 text-3xl leading-tight sm:text-4xl lg:text-5xl">
-              Ready To
+              {t("home.membershipTitle1")}
 
               <span className="block text-[#C80E0E] dark:text-[#FF4242]">
-                Transform?
+                {t("home.membershipTitle2")}
               </span>
             </h2>
 
             <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-muted sm:text-base">
-              Take the first step toward a stronger,
-              healthier and more disciplined lifestyle.
+              {t("home.membershipDescription")}
             </p>
 
             <div
@@ -595,12 +549,12 @@ const HomePage = () => {
               "
             >
               {[
-                "Build Strength",
-                "Improve Fitness",
-                "Stay Consistent",
+                "home.buildStrength",
+                "home.improveFitness",
+                "home.stayConsistent",
               ].map((item) => (
                 <span
-                  key={item}
+                  key={t(item)}
                   className="flex items-center gap-2 text-xs text-muted sm:text-sm"
                 >
                   <CheckCircle2
@@ -615,21 +569,22 @@ const HomePage = () => {
             </div>
 
             <p className="mt-8 text-sm font-medium text-heading">
-  Create your fitness account today.
-  Online membership purchase is coming soon.
-</p>
+              {t("home.createAccountMessage")}
+            </p>
 
-<Button
-  size="lg"
-  rightIcon={ArrowRight}
-  className="mt-5"
-  onClick={handleJoin}
-  disabled={isInitializing}
->
-  {isAuthenticated
-    ? "Open Dashboard"
-    : "Create Account"}
-</Button>
+            <Button
+              size="lg"
+              rightIcon={ArrowRight}
+              className="mt-5"
+              onClick={handleJoin}
+              disabled={isInitializing}
+            >
+              {t(
+  isAuthenticated
+    ? "home.openDashboard"
+    : "home.createAccount"
+)}
+            </Button>
           </div>
         </motion.div>
       </section>
