@@ -1,41 +1,27 @@
-
-import {
-  X,
-  Pencil,
-  UserRound,
-  UserCheck,
-  UserX,
-} from "lucide-react";
-
+import { X, Pencil, UserRound, UserCheck, UserX } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import Button from "../ui/Button";
 
-const formatDate = (value) => {
-  if (!value) return "Not provided";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "Not provided";
-  }
-
-  return date.toLocaleDateString("en-IN", {
+const formatDate = (value, locale) => {
+  if (!value || Number.isNaN(new Date(value).getTime())) return null;
+  return new Date(value).toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
     timeZone: "Asia/Kolkata",
   });
 };
-
-const Detail = ({ label, value }) => (
-  <div className="min-w-0">
-    <p className="text-xs text-muted">{label}</p>
-
-    <p className="mt-1 wrap-break-word text-sm font-semibold">
-      {value ?? "Not provided"}
-    </p>
-  </div>
-);
-
+const Detail = ({ label, value }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="min-w-0">
+      <p className="text-xs text-muted">{label}</p>
+      <p className="mt-1 wrap-break-word text-sm font-semibold">
+        {value ?? t("members.notProvided")}
+      </p>
+    </div>
+  );
+};
 const MemberDetails = ({
   member,
   isOwner,
@@ -44,21 +30,17 @@ const MemberDetails = ({
   onEdit,
   onStatusChange,
 }) => {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.resolvedLanguage === "hi" ? "hi-IN" : "en-IN";
   if (!member) return null;
-
+  const number = (value) => new Intl.NumberFormat(locale).format(value);
   return (
     <div className="space-y-6">
-
-      {/* Header */}
-
       <div className="flex items-center justify-between">
-        <h2 className="text-xl sm:text-2xl">
-          Member Profile
-        </h2>
-
+        <h2 className="text-xl sm:text-2xl">{t("members.profile")}</h2>
         <button
           type="button"
-          aria-label="Close member details"
+          aria-label={t("members.closeDetails")}
           onClick={onClose}
           disabled={isSaving}
           className="flex h-11 w-11 items-center justify-center text-muted"
@@ -66,139 +48,113 @@ const MemberDetails = ({
           <X size={22} />
         </button>
       </div>
-
-      {/* Member identity */}
-
       <div className="flex flex-wrap items-center gap-4 rounded-sharp border border-border bg-primary p-4">
         <div className="flex h-16 w-16 shrink-0 items-center justify-center bg-accent/10 text-accent">
           <UserRound size={32} />
         </div>
-
         <div className="min-w-0 flex-1">
-          <h3 className="wrap-break-word text-lg">
-            {member.name}
-          </h3>
-
-          <p className="mt-1 text-sm text-muted">
-            +91 {member.phone}
-          </p>
-
+          <h3 className="wrap-break-word text-lg">{member.name}</h3>
+          <p className="mt-1 text-sm text-muted">+91 {member.phone}</p>
           <p className="mt-1 text-xs text-muted">
-            {member.memberCode ?? "Member code not assigned"}
+            {member.memberCode ?? t("members.codeNotAssigned")}
           </p>
         </div>
-
         <span
-          className={`text-xs font-semibold ${
-            member.isActive
-              ? "text-green-700 dark:text-green-400"
-              : "text-red-700 dark:text-red-400"
-          }`}
+          className={`text-xs font-semibold ${member.isActive ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400"}`}
         >
-          {member.isActive ? "Active Account" : "Inactive Account"}
+          {t(
+            member.isActive
+              ? "members.activeAccount"
+              : "members.inactiveAccount",
+          )}
         </span>
       </div>
-
-      {/* Personal details */}
-
       <section>
         <h3 className="mb-4 text-sm tracking-widest text-accent">
-          Personal Details
+          {t("members.personalDetails")}
         </h3>
-
         <div className="grid grid-cols-2 gap-5 lg:grid-cols-3">
           <Detail
-            label="Gender"
-            value={member.gender}
+            label={t("members.gender")}
+            value={
+              member.gender
+                ? t(`memberGender.${member.gender}`, {
+                    defaultValue: member.gender,
+                  })
+                : null
+            }
           />
-
           <Detail
-            label="Date of Birth"
-            value={formatDate(member.dateOfBirth)}
+            label={t("members.dob")}
+            value={formatDate(member.dateOfBirth, locale)}
           />
-
           <Detail
-            label="Joining Date"
-            value={formatDate(member.joiningDate)}
+            label={t("members.joiningDate")}
+            value={formatDate(member.joiningDate, locale)}
           />
-
           <Detail
-            label="Registered On"
-            value={formatDate(member.registeredAt)}
+            label={t("members.registeredOn")}
+            value={formatDate(member.registeredAt, locale)}
           />
-
           <Detail
-            label="Last Login"
-            value={formatDate(member.lastLoginAt)}
+            label={t("members.lastLogin")}
+            value={formatDate(member.lastLoginAt, locale)}
           />
-
-          <Detail
-            label="Address"
-            value={member.address || "Not provided"}
-          />
+          <Detail label={t("members.address")} value={member.address || null} />
         </div>
       </section>
-
-      {/* Fitness details */}
-
       <section className="border-t border-border pt-5">
         <h3 className="mb-4 text-sm tracking-widest text-accent">
-          Fitness Details
+          {t("members.fitnessDetails")}
         </h3>
-
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
           <Detail
-            label="Height"
+            label={t("members.height")}
             value={
               member.height != null
-                ? `${member.height} cm`
+                ? t("members.cmValue", { value: number(member.height) })
                 : null
             }
           />
-
           <Detail
-            label="Weight"
+            label={t("members.weight")}
             value={
               member.weight != null
-                ? `${member.weight} kg`
+                ? t("members.kgValue", { value: number(member.weight) })
                 : null
             }
           />
-
           <Detail
-            label="Fitness Goal"
-            value={member.fitnessGoal?.replaceAll("-", " ")}
+            label={t("members.fitnessGoal")}
+            value={
+              member.fitnessGoal
+                ? t(`fitnessGoals.${member.fitnessGoal}`, {
+                    defaultValue: member.fitnessGoal.replaceAll("-", " "),
+                  })
+                : null
+            }
           />
         </div>
       </section>
-
-      {/* Emergency contact */}
-
       <section className="border-t border-border pt-5">
         <h3 className="mb-4 text-sm tracking-widest text-accent">
-          Emergency Contact
+          {t("members.emergencyContact")}
         </h3>
-
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
           <Detail
-            label="Name"
+            label={t("members.name")}
             value={member.emergencyContact?.name || null}
           />
-
           <Detail
-            label="Phone"
+            label={t("members.phone")}
             value={member.emergencyContact?.phone || null}
           />
-
           <Detail
-            label="Relationship"
+            label={t("members.relationship")}
             value={member.emergencyContact?.relation || null}
           />
         </div>
       </section>
-
-      {/* Actions */}
-
       <div className="flex flex-col gap-3 border-t border-border pt-5 sm:flex-row">
         <Button
           leftIcon={Pencil}
@@ -206,25 +162,25 @@ const MemberDetails = ({
           disabled={isSaving}
           onClick={onEdit}
         >
-          Edit Profile
+          {t("members.editProfile")}
         </Button>
-
         {isOwner && (
           <Button
             variant={member.isActive ? "danger" : "secondary"}
             leftIcon={member.isActive ? UserX : UserCheck}
             isLoading={isSaving}
-            loadingText="Updating..."
+            loadingText={t("members.updating")}
             onClick={() => onStatusChange(member)}
           >
-            {member.isActive
-              ? "Deactivate Account"
-              : "Activate Account"}
+            {t(
+              member.isActive
+                ? "members.deactivateAccount"
+                : "members.activateAccount",
+            )}
           </Button>
         )}
       </div>
     </div>
   );
 };
-
 export default MemberDetails;
