@@ -1,24 +1,20 @@
 const IST_OFFSET_MS = 330 * 60 * 1000;
 
-export const getISTDateKey = (date = new Date()) => {
-  return new Date(
-    date.getTime() + IST_OFFSET_MS
-  )
-    .toISOString()
-    .slice(0, 10);
-};
+// Get current IST date in YYYY-MM-DD format
 
-// Format attendance calendar date
-export const formatDate = (value) => {
+export const getISTDateKey = (date = new Date()) =>
+  new Date(date.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+
+// Format attendance date according to selected language
+
+export const formatDate = (value, locale = "en-IN") => {
   if (!value) return "—";
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
+  if (Number.isNaN(date.getTime())) return "—";
 
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -26,17 +22,16 @@ export const formatDate = (value) => {
   }).format(date);
 };
 
-// Format entry and exit time
-export const formatTime = (value) => {
+// Format check-in and check-out time
+
+export const formatTime = (value, locale = "en-IN") => {
   if (!value) return "—";
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
+  if (Number.isNaN(date.getTime())) return "—";
 
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat(locale, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: true,
@@ -45,30 +40,38 @@ export const formatTime = (value) => {
 };
 
 // Format session duration
-export const formatDuration = (minutes) => {
-  if (minutes == null) return "Pending";
+
+export const formatDuration = (minutes, locale = "en-IN") => {
+  const isHindi = locale.startsWith("hi");
+
+  if (minutes == null || !Number.isFinite(minutes)) {
+    return isHindi ? "बाकी" : "Pending";
+  }
 
   const hours = Math.floor(minutes / 60);
   const remaining = minutes % 60;
 
+  const number = new Intl.NumberFormat(locale);
+
+  if (isHindi) {
+    return hours > 0
+      ? `${number.format(hours)} घंटे ${number.format(remaining)} मिनट`
+      : `${number.format(remaining)} मिनट`;
+  }
+
   return hours > 0
-    ? `${hours}h ${remaining}m`
-    : `${remaining}m`;
+    ? `${number.format(hours)}h ${number.format(remaining)}m`
+    : `${number.format(remaining)}m`;
 };
 
 // Get calendar month details
-export const getMonthDetails = (monthKey) => {
-  const [year, month] = monthKey
-    .split("-")
-    .map(Number);
 
-  const firstDate = new Date(
-    Date.UTC(year, month - 1, 1)
-  );
+export const getMonthDetails = (monthKey, locale = "en-IN") => {
+  const [year, month] = monthKey.split("-").map(Number);
 
-  const totalDays = new Date(
-    Date.UTC(year, month, 0)
-  ).getUTCDate();
+  const firstDate = new Date(Date.UTC(year, month - 1, 1));
+
+  const totalDays = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
   return {
     year,
@@ -82,7 +85,7 @@ export const getMonthDetails = (monthKey) => {
 
     to: `${monthKey}-${String(totalDays).padStart(2, "0")}`,
 
-    label: new Intl.DateTimeFormat("en-IN", {
+    label: new Intl.DateTimeFormat(locale, {
       month: "long",
       year: "numeric",
       timeZone: "UTC",
@@ -91,14 +94,11 @@ export const getMonthDetails = (monthKey) => {
 };
 
 // Navigate between calendar months
+
 export const shiftMonth = (monthKey, offset) => {
-  const [year, month] = monthKey
-    .split("-")
-    .map(Number);
+  const [year, month] = monthKey.split("-").map(Number);
 
-  const date = new Date(
-    Date.UTC(year, month - 1 + offset, 1)
-  );
-
-  return date.toISOString().slice(0, 7);
+  return new Date(Date.UTC(year, month - 1 + offset, 1))
+    .toISOString()
+    .slice(0, 7);
 };
