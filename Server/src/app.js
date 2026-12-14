@@ -42,6 +42,11 @@ app.use(express.json({ limit: "100kb" }));
 
 app.use(cookieParser());
 
+app.use("/api", (req, res, next) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  next();
+});
+
 // Health check
 
 app.get("/api/health", (req, res) => {
