@@ -5,16 +5,23 @@ export const PAYMENT_METHODS = [
   { value: "bank-transfer", label: "Bank Transfer" },
 ];
 
-export const formatCurrency = (paise) => {
+// Format currency according to selected language
+
+export const formatCurrency = (
+  paise,
+  locale = "en-IN"
+) => {
   if (!Number.isFinite(paise)) return "—";
 
-  return new Intl.NumberFormat("en-IN", {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "INR",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(paise / 100);
 };
+
+// Convert rupees into integer paise
 
 export const rupeesToPaise = (value) => {
   const text = String(value).trim();
@@ -35,10 +42,14 @@ export const rupeesToPaise = (value) => {
     : null;
 };
 
+// Get payment method label
+
 export const getMethodLabel = (method) =>
   PAYMENT_METHODS.find(
     (item) => item.value === method
   )?.label ?? method;
+
+// Get payment status color
 
 export const getPaymentStatusColor = (status) => {
   switch (status) {
@@ -56,10 +67,16 @@ export const getPaymentStatusColor = (status) => {
   }
 };
 
+// Calculate membership payment percentage
+
 export const getPaidPercentage = (price, paid) => {
   if (price === 0) return 100;
 
-  if (!Number.isFinite(price) || price < 0) {
+  if (
+    !Number.isFinite(price) ||
+    price < 0 ||
+    !Number.isFinite(paid)
+  ) {
     return 0;
   }
 
@@ -69,14 +86,21 @@ export const getPaidPercentage = (price, paid) => {
   );
 };
 
-export const formatPaymentDate = (value) => {
+// Format payment date according to selected language
+
+export const formatPaymentDate = (
+  value,
+  locale = "en-IN"
+) => {
   if (!value) return "—";
 
   const date = new Date(value);
 
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
 
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Asia/Kolkata",
