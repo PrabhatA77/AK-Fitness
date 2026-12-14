@@ -1,14 +1,21 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
+// Public and authentication translations
 import en from "./locales/en.json";
 import hi from "./locales/hi.json";
 
+// Dashboard translations
 import dashboardEn from "./locales/dashboard.en.json";
 import dashboardHi from "./locales/dashboard.hi.json";
 
+// Members and memberships translations
+import membersEn from "./locales/members.en.json";
+import membersHi from "./locales/members.hi.json";
+
 const LANGUAGE_KEY = "ak-language";
 
+// Get previously selected language
 const getInitialLanguage = () => {
   try {
     const saved = localStorage.getItem(LANGUAGE_KEY);
@@ -23,6 +30,7 @@ const getInitialLanguage = () => {
   return "en";
 };
 
+// Apply and persist selected language
 const applyLanguage = (language) => {
   const selected = language === "hi" ? "hi" : "en";
 
@@ -36,31 +44,44 @@ const applyLanguage = (language) => {
   }
 };
 
-// Combine existing translations with dashboard translations
-
-const mergeDashboard = (base, extra) => ({
+// Combine all translation resources
+const mergeTranslations = (
+  base,
+  dashboard,
+  members
+) => ({
   ...base,
+  ...dashboard,
+  ...members,
 
   dashboard: {
     ...base.dashboard,
-    ...extra.dashboard,
+    ...dashboard.dashboard,
   },
-
-  membershipCard: extra.membershipCard,
 });
 
+// Listen for language changes
 i18n.on("languageChanged", applyLanguage);
 
+// Initialize i18next
 export const i18nReady = i18n
   .use(initReactI18next)
   .init({
     resources: {
       en: {
-        translation: mergeDashboard(en, dashboardEn),
+        translation: mergeTranslations(
+          en,
+          dashboardEn,
+          membersEn
+        ),
       },
 
       hi: {
-        translation: mergeDashboard(hi, dashboardHi),
+        translation: mergeTranslations(
+          hi,
+          dashboardHi,
+          membersHi
+        ),
       },
     },
 
