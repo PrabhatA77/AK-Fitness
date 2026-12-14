@@ -1,42 +1,24 @@
-
 import { motion, useReducedMotion } from "motion/react";
 import { LoaderCircle } from "lucide-react";
-
+import { useTranslation } from "react-i18next";
 import Logo from "./Logo";
 
-const PageLoader = ({
-  message = "Loading...",
-  fullScreen = true,
-}) => {
+const PageLoader = ({ message, fullScreen = true }) => {
+  const { t } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
-
   return (
     <div
       role="status"
       aria-live="polite"
-      className={`
-        flex flex-col
-        items-center justify-center
-        gap-5 bg-primary px-4
-        ${fullScreen ? "min-h-svh" : "min-h-64"}
-      `}
+      className={`flex flex-col items-center justify-center gap-5 bg-primary px-4 ${fullScreen ? "min-h-svh" : "min-h-64"}`}
     >
       <Logo size="lg" />
-
       <motion.div
-        animate={
-          shouldReduceMotion
-            ? { rotate: 0 }
-            : { rotate: 360 }
-        }
+        animate={shouldReduceMotion ? { rotate: 0 } : { rotate: 360 }}
         transition={
           shouldReduceMotion
             ? { duration: 0 }
-            : {
-                duration: 1,
-                repeat: Infinity,
-                ease: "linear",
-              }
+            : { duration: 1, repeat: Infinity, ease: "linear" }
         }
       >
         <LoaderCircle
@@ -46,12 +28,10 @@ const PageLoader = ({
           aria-hidden="true"
         />
       </motion.div>
-
       <p className="text-center text-sm font-medium text-muted">
-        {message}
+        {message ?? t("common.loading")}
       </p>
     </div>
   );
 };
-
 export default PageLoader;

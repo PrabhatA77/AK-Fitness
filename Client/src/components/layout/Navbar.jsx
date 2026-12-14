@@ -1,20 +1,12 @@
 import { Link, useNavigate } from "react-router-dom";
-
-import { LogIn, LayoutDashboard } from "lucide-react";
-
+import { LogIn, LayoutDashboard, Menu, X, ArrowRight } from "lucide-react";
 import useAuthStore from "../../store/useAuthStore";
-
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-
-import { Menu, X, ArrowRight } from "lucide-react";
-
 import Logo from "../common/Logo";
 import ThemeToggle from "../common/ThemeToggle";
 import Button from "../ui/Button";
-
 import { mobileMenu, reducedMotionVariants } from "../../utils/animations";
-
 import { useTranslation } from "react-i18next";
 import LanguageToggle from "../common/LanguageToggle";
 
@@ -25,158 +17,85 @@ const navLinks = [
   { label: "Membership", href: "#membership" },
   { label: "Contact", href: "#contact" },
 ];
-
 const Navbar = () => {
   const navigate = useNavigate();
-
   const { t } = useTranslation();
-
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-
   const shouldReduceMotion = useReducedMotion();
-
   const closeMenu = () => setIsMenuOpen(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-
+    const handleScroll = () => setIsScrolled(window.scrollY > 20);
     handleScroll();
-
-    window.addEventListener("scroll", handleScroll, {
-      passive: true,
-    });
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
   useEffect(() => {
     if (!isMenuOpen) return;
-
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        closeMenu();
+        setIsMenuOpen(false);
         document.getElementById("mobile-menu-toggle")?.focus();
       }
     };
-
     window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isMenuOpen]);
 
-  const handleJoin = () => {
-  closeMenu();
-
-  navigate(
-    isAuthenticated ? "/dashboard" : "/signup"
-  );
-};
-
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-
   const isInitializing = useAuthStore((state) => state.isInitializing);
-
+  const handleJoin = () => {
+    closeMenu();
+    navigate(isAuthenticated ? "/dashboard" : "/signup");
+  };
   const authPath = isAuthenticated ? "/dashboard" : "/login";
-
-  const authLabel = isAuthenticated
-  ? t("nav.Dashboard")
-  : t("nav.Login");
-
+  const authLabel = t(isAuthenticated ? "nav.Dashboard" : "nav.Login");
   const AuthIcon = isAuthenticated ? LayoutDashboard : LogIn;
 
   return (
     <header
-      className={`
-        sticky top-0 z-50
-        border-b border-border
-        transition-colors duration-200
-        motion-reduce:transition-none
-        ${
-          isScrolled ? "bg-primary/95 backdrop-blur-md shadow-sm" : "bg-primary"
-        }
-      `}
+      className={`sticky top-0 z-50 border-b border-border transition-colors duration-200 motion-reduce:transition-none ${isScrolled ? "bg-primary/95 backdrop-blur-md shadow-sm" : "bg-primary"}`}
     >
-      <div
-        className="
-          mx-auto flex max-w-7xl
-          items-center justify-between
-          gap-4 px-4 sm:px-6 lg:px-8
-        "
-      >
-        {/* Brand logo */}
-        <a href="#home" onClick={closeMenu} aria-label="AK Fitness home">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <a
+          href="#home"
+          onClick={closeMenu}
+          aria-label={`AK Fitness — ${t("nav.Home")}`}
+        >
           <Logo size="sm" />
         </a>
-
-        {/* Desktop navigation */}
         <nav
-          aria-label="Main navigation"
+          aria-label={t("nav.mainNavigation")}
           className="hidden items-center gap-6 lg:flex"
         >
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="
-                group relative py-3
-                text-sm font-semibold text-muted
-                transition-colors hover:text-heading
-              "
+              className="group relative py-3 text-sm font-semibold text-muted transition-colors hover:text-heading"
             >
               {t(`nav.${link.label}`)}
-
-              <span
-                className="
-                  absolute bottom-1 left-0
-                  h-0.5 w-full origin-left
-                  scale-x-0 bg-accent
-                  transition-transform duration-200
-                  motion-reduce:transition-none
-                  group-hover:scale-x-100
-                  group-focus-visible:scale-x-100
-                "
-              />
+              <span className="absolute bottom-1 left-0 h-0.5 w-full origin-left scale-x-0 bg-accent transition-transform duration-200 motion-reduce:transition-none group-hover:scale-x-100 group-focus-visible:scale-x-100" />
             </a>
           ))}
         </nav>
-
-        {/* Right controls */}
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageToggle className="hidden lg:inline-flex" />
-<ThemeToggle />
-
+          <ThemeToggle />
           {!isInitializing && (
             <Link
               to={authPath}
               onClick={closeMenu}
-              className="
-      inline-flex h-11
-      items-center justify-center gap-2
-      rounded-sharp
-      border border-border bg-secondary
-      px-3 text-heading
-      transition-colors
-      hover:border-accent
-      touch-manipulation
-    "
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-sharp border border-border bg-secondary px-3 text-heading transition-colors hover:border-accent touch-manipulation"
               aria-label={authLabel}
             >
               <AuthIcon size={18} aria-hidden="true" />
-
               <span className="hidden font-display text-xs font-bold uppercase sm:inline">
                 {authLabel}
               </span>
             </Link>
           )}
-
-
           <Button
             size="sm"
             rightIcon={ArrowRight}
@@ -185,25 +104,15 @@ const Navbar = () => {
           >
             {t("nav.joinNow")}
           </Button>
-
-          {/* Mobile menu toggle */}
           <motion.button
             id="mobile-menu-toggle"
             type="button"
-            aria-label={
-              isMenuOpen ? "Close navigation menu" : "Open navigation menu"
-            }
+            aria-label={t(isMenuOpen ? "nav.closeMenu" : "nav.openMenu")}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setIsMenuOpen((prev) => !prev)}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
-            className="
-              flex h-11 w-11
-              items-center justify-center
-              rounded-sharp border border-border
-              bg-secondary text-heading
-              touch-manipulation lg:hidden
-            "
+            className="flex h-11 w-11 items-center justify-center rounded-sharp border border-border bg-secondary text-heading touch-manipulation lg:hidden"
           >
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
@@ -212,13 +121,8 @@ const Navbar = () => {
                   shouldReduceMotion ? false : { opacity: 0, rotate: -45 }
                 }
                 animate={{ opacity: 1, rotate: 0 }}
-                exit={{
-                  opacity: 0,
-                  rotate: shouldReduceMotion ? 0 : 45,
-                }}
-                transition={{
-                  duration: shouldReduceMotion ? 0 : 0.12,
-                }}
+                exit={{ opacity: 0, rotate: shouldReduceMotion ? 0 : 45 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.12 }}
               >
                 {isMenuOpen ? (
                   <X size={22} aria-hidden="true" />
@@ -230,51 +134,32 @@ const Navbar = () => {
           </motion.button>
         </div>
       </div>
-
-      {/* Mobile navigation */}
       <AnimatePresence>
         {isMenuOpen && (
           <motion.nav
             id="mobile-navigation"
-            aria-label="Mobile navigation"
+            aria-label={t("nav.mobileNavigation")}
             variants={shouldReduceMotion ? reducedMotionVariants : mobileMenu}
             initial="hidden"
             animate="visible"
             exit="exit"
-            className="
-              absolute left-0 right-0 top-full
-              max-h-[calc(100dvh-100px)]
-              overflow-y-auto
-              border-b border-border
-              bg-primary px-4 pb-5 pt-3
-              shadow-xl lg:hidden
-            "
+            className="absolute left-0 right-0 top-full max-h-[calc(100dvh-100px)] overflow-y-auto border-b border-border bg-primary px-4 pb-5 pt-3 shadow-xl lg:hidden"
           >
             <div className="flex flex-col gap-1">
               <div className="mb-3 flex items-center justify-between border-b border-border px-4 pb-3">
-  <span className="text-sm font-semibold text-heading">
-    {t("common.language")}
-  </span>
-
-  <LanguageToggle />
-</div>
+                <span className="text-sm font-semibold text-heading">
+                  {t("common.language")}
+                </span>
+                <LanguageToggle />
+              </div>
               {navLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={closeMenu}
-                  className="
-                    flex min-h-12
-                    items-center justify-between
-                    rounded-sharp px-4
-                    text-sm font-semibold text-heading
-                    transition-colors
-                    hover:bg-secondary
-                    active:bg-secondary
-                  "
+                  className="flex min-h-12 items-center justify-between rounded-sharp px-4 text-sm font-semibold text-heading transition-colors hover:bg-secondary active:bg-secondary"
                 >
                   {t(`nav.${link.label}`)}
-
                   <ArrowRight
                     size={16}
                     className="text-muted"
@@ -282,7 +167,6 @@ const Navbar = () => {
                   />
                 </a>
               ))}
-
               <Button
                 fullWidth
                 rightIcon={ArrowRight}
@@ -298,5 +182,4 @@ const Navbar = () => {
     </header>
   );
 };
-
 export default Navbar;
