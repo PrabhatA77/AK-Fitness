@@ -13,9 +13,12 @@ import dashboardHi from "./locales/dashboard.hi.json";
 import membersEn from "./locales/members.en.json";
 import membersHi from "./locales/members.hi.json";
 
+// Attendance and payments translations
+import operationsEn from "./locales/operations.en.json";
+import operationsHi from "./locales/operations.hi.json";
+
 const LANGUAGE_KEY = "ak-language";
 
-// Get previously selected language
 const getInitialLanguage = () => {
   try {
     const saved = localStorage.getItem(LANGUAGE_KEY);
@@ -30,7 +33,6 @@ const getInitialLanguage = () => {
   return "en";
 };
 
-// Apply and persist selected language
 const applyLanguage = (language) => {
   const selected = language === "hi" ? "hi" : "en";
 
@@ -44,26 +46,32 @@ const applyLanguage = (language) => {
   }
 };
 
-// Combine all translation resources
-const mergeTranslations = (
-  base,
-  dashboard,
-  members
-) => ({
-  ...base,
-  ...dashboard,
-  ...members,
+// Merge nested translation groups without losing existing keys.
+const mergeTranslations = (...resources) => {
+  const result = {};
 
-  dashboard: {
-    ...base.dashboard,
-    ...dashboard.dashboard,
-  },
-});
+  for (const resource of resources) {
+    for (const [key, value] of Object.entries(resource)) {
+      if (
+        value &&
+        typeof value === "object" &&
+        !Array.isArray(value)
+      ) {
+        result[key] = mergeTranslations(
+          result[key] || {},
+          value
+        );
+      } else {
+        result[key] = value;
+      }
+    }
+  }
 
-// Listen for language changes
+  return result;
+};
+
 i18n.on("languageChanged", applyLanguage);
 
-// Initialize i18next
 export const i18nReady = i18n
   .use(initReactI18next)
   .init({
@@ -72,7 +80,8 @@ export const i18nReady = i18n
         translation: mergeTranslations(
           en,
           dashboardEn,
-          membersEn
+          membersEn,
+          operationsEn
         ),
       },
 
@@ -80,7 +89,8 @@ export const i18nReady = i18n
         translation: mergeTranslations(
           hi,
           dashboardHi,
-          membersHi
+          membersHi,
+          operationsHi
         ),
       },
     },
