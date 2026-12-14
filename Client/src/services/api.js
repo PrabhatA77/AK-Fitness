@@ -1,9 +1,7 @@
-
 import axios from "axios";
+import { translateErrorMessage } from "../utils/errorMessages";
 
-const BASE_URL =
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:5000/api";
+const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 const config = {
   baseURL: BASE_URL,
@@ -44,10 +42,7 @@ export const invalidateSession = () => {
 };
 
 // Register Zustand callbacks
-export const configureAuthHandlers = ({
-  onRefresh,
-  onExpire,
-}) => {
+export const configureAuthHandlers = ({ onRefresh, onExpire }) => {
   onSessionRefreshed = onRefresh;
   onSessionExpired = onExpire;
 };
@@ -77,10 +72,7 @@ export const refreshSession = () => {
     .catch((error) => {
       const status = error.response?.status;
 
-      if (
-        version === sessionVersion &&
-        (status === 401 || status === 403)
-      ) {
+      if (version === sessionVersion && (status === 401 || status === 403)) {
         invalidateSession();
         onSessionExpired?.();
       }
@@ -114,8 +106,7 @@ api.interceptors.request.use(
     request._sessionVersion = sessionVersion;
 
     if (accessToken && !request.skipAuth) {
-      request.headers.Authorization =
-        `Bearer ${accessToken}`;
+      request.headers.Authorization = `Bearer ${accessToken}`;
 
       request._sentToken = accessToken;
     }
@@ -123,7 +114,7 @@ api.interceptors.request.use(
     return request;
   },
 
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 // ============================
@@ -156,38 +147,38 @@ api.interceptors.response.use(
         await refreshSession();
       }
 
-      if (
-        originalRequest._sessionVersion !== sessionVersion ||
-        !accessToken
-      ) {
+      if (originalRequest._sessionVersion !== sessionVersion || !accessToken) {
         return Promise.reject(error);
       }
 
-      originalRequest.headers.Authorization =
-        `Bearer ${accessToken}`;
+      originalRequest.headers.Authorization = `Bearer ${accessToken}`;
 
       return api(originalRequest);
-
     } catch (refreshError) {
       return Promise.reject(refreshError);
     }
-  }
+  },
 );
 
-// Extract readable backend error messages
+// Extract readable backend error messages in the current language.
 export const getApiError = (
   error,
-  fallback = "Something went wrong. Please try again."
+  fallback = "Something went wrong. Please try again.",
 ) => {
-  if (error.code === "ECONNABORTED") {
-    return "Request timed out. Please try again.";
+  if (error?.code === "ECONNABORTED" || error?.code === "ETIMEDOUT") {
+    return translateErrorMessage("Request timed out. Please try again.");
   }
 
   if (axios.isAxiosError(error) && !error.response) {
-    return "Unable to connect to the server. Check your connection.";
+    return translateErrorMessage(
+      "Unable to connect to the server. Check your connection.",
+    );
   }
 
-  return error.response?.data?.message || fallback;
+  const message = error?.response?.data?.message;
+  return translateErrorMessage(
+    typeof message === "string" && message.trim() ? message : fallback,
+  );
 };
 
 export default api;

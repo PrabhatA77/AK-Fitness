@@ -1,6 +1,6 @@
-
 import { create } from "zustand";
 import authService from "../services/auth.service";
+import { translateErrorMessage } from "../utils/errorMessages";
 
 import {
   setAccessToken,
@@ -91,7 +91,6 @@ const useAuthStore = create((set, get) => ({
         await authService.refresh();
 
         return true;
-
       } catch (error) {
         const status = error.response?.status;
 
@@ -101,15 +100,11 @@ const useAuthStore = create((set, get) => ({
         // when visiting the website while logged out.
         if (status !== 401 && status !== 403) {
           set({
-            sessionError: getApiError(
-              error,
-              "Unable to restore your session."
-            ),
+            sessionError: getApiError(error, "Unable to restore your session."),
           });
         }
 
         return false;
-
       } finally {
         set({ isInitializing: false });
       }
@@ -124,29 +119,24 @@ const useAuthStore = create((set, get) => ({
   // REQUEST OTP
   // ==========================
 
-  requestOtp: async ({
-    phone,
-    name,
-    purpose = "login",
-  }) => {
+  requestOtp: async ({ phone, name, purpose = "login" }) => {
     if (get().isLoading || get().isInitializing) {
       return false;
     }
 
     if (!["login", "signup"].includes(purpose)) {
-      set({ error: "Invalid authentication request." });
+      set({ error: translateErrorMessage("Invalid authentication request.") });
 
       return false;
     }
 
-    const cleanPhone = String(phone ?? "")
-      .replace(/\D/g, "");
+    const cleanPhone = String(phone ?? "").replace(/\D/g, "");
 
     const cleanName = String(name ?? "").trim();
 
     if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
       set({
-        error: "Enter a valid 10-digit mobile number.",
+        error: translateErrorMessage("Enter a valid 10-digit mobile number."),
       });
 
       return false;
@@ -157,7 +147,7 @@ const useAuthStore = create((set, get) => ({
       (cleanName.length < 2 || cleanName.length > 60)
     ) {
       set({
-        error: "Name must be 2 to 60 characters.",
+        error: translateErrorMessage("Name must be 2 to 60 characters."),
       });
 
       return false;
@@ -176,7 +166,6 @@ const useAuthStore = create((set, get) => ({
           name: cleanName,
           phone: cleanPhone,
         });
-
       } else {
         data = await authService.requestLoginOtp({
           phone: cleanPhone,
@@ -191,23 +180,17 @@ const useAuthStore = create((set, get) => ({
           name: cleanName,
           purpose,
 
-          expiresAt:
-            now +
-            (data.expiresInSeconds ??
-              OTP_EXPIRY_SECONDS) * 1000,
+          expiresAt: now + (data.expiresInSeconds ?? OTP_EXPIRY_SECONDS) * 1000,
 
-          resendAt:
-            now + OTP_COOLDOWN_SECONDS * 1000,
+          resendAt: now + OTP_COOLDOWN_SECONDS * 1000,
         },
       });
 
       return true;
-
     } catch (error) {
       set({ error: getApiError(error) });
 
       return false;
-
     } finally {
       set({ isLoading: false });
     }
@@ -226,7 +209,7 @@ const useAuthStore = create((set, get) => ({
 
     if (!otpSession) {
       set({
-        error: "Please request an OTP first.",
+        error: translateErrorMessage("Please request an OTP first."),
       });
 
       return false;
@@ -236,7 +219,7 @@ const useAuthStore = create((set, get) => ({
 
     if (!/^\d{6}$/.test(cleanCode)) {
       set({
-        error: "Enter a valid 6-digit OTP.",
+        error: translateErrorMessage("Enter a valid 6-digit OTP."),
       });
 
       return false;
@@ -244,7 +227,7 @@ const useAuthStore = create((set, get) => ({
 
     if (Date.now() >= otpSession.expiresAt) {
       set({
-        error: "OTP expired. Please request a new code.",
+        error: translateErrorMessage("OTP expired. Please request a new code."),
       });
 
       return false;
@@ -273,12 +256,10 @@ const useAuthStore = create((set, get) => ({
       get().setSession(data);
 
       return true;
-
     } catch (error) {
       set({ error: getApiError(error) });
 
       return false;
-
     } finally {
       set({ isLoading: false });
     }
@@ -295,19 +276,19 @@ const useAuthStore = create((set, get) => ({
 
     if (!otpSession) {
       set({
-        error: "Please request an OTP first.",
+        error: translateErrorMessage("Please request an OTP first."),
       });
 
       return false;
     }
 
-    const remaining = Math.ceil(
-      (otpSession.resendAt - Date.now()) / 1000
-    );
+    const remaining = Math.ceil((otpSession.resendAt - Date.now()) / 1000);
 
     if (remaining > 0) {
       set({
-        error: `Please wait ${remaining} seconds before resending.`,
+        error: translateErrorMessage(
+          `Please wait ${remaining} seconds before resending.`,
+        ),
       });
 
       return false;
@@ -339,7 +320,6 @@ const useAuthStore = create((set, get) => ({
       set({ user: data.user });
 
       return data.user;
-
     } catch (error) {
       if (error.response?.status === 403) {
         get().clearSession();
@@ -375,21 +355,17 @@ const useAuthStore = create((set, get) => ({
       get().clearSession();
 
       return true;
-
     } catch (error) {
       get().clearSession();
 
       set({
-        error: getApiError(
-          error,
-          "Could not complete logout."
-        ),
-        sessionError:
+        error: getApiError(error, "Could not complete logout."),
+        sessionError: translateErrorMessage(
           "Server logout could not be confirmed. Your session may still be active.",
+        ),
       });
 
       return false;
-
     } finally {
       set({ isLoading: false });
     }

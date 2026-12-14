@@ -1,6 +1,6 @@
-
 import { motion, useReducedMotion } from "motion/react";
 import { LoaderCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const variants = {
   primary: `
@@ -33,8 +33,7 @@ const variants = {
     border border-red-200
     hover:bg-red-200
     dark:bg-red-950 dark:text-red-300
-    dark:border-red-800
-    dark:hover:bg-red-900
+    dark:border-red-800 dark:hover:bg-red-900
   `,
 };
 
@@ -54,10 +53,11 @@ const Button = ({
   fullWidth = false,
   leftIcon: LeftIcon,
   rightIcon: RightIcon,
-  loadingText = "Please wait...",
+  loadingText,
   className = "",
   ...props
 }) => {
+  const { t } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
 
   const isDisabled = disabled || isLoading;
@@ -71,11 +71,7 @@ const Button = ({
       type={type}
       disabled={isDisabled}
       aria-busy={isLoading}
-      whileTap={
-        isDisabled || shouldReduceMotion
-          ? undefined
-          : { scale: 0.97 }
-      }
+      whileTap={isDisabled || shouldReduceMotion ? undefined : { scale: 0.97 }}
       transition={{
         duration: shouldReduceMotion ? 0 : 0.15,
         ease: "easeOut",
@@ -108,26 +104,18 @@ const Button = ({
             aria-hidden="true"
           />
 
-          <span>{loadingText}</span>
+          <span>{loadingText ?? t("common.pleaseWait")}</span>
         </>
       ) : (
         <>
           {LeftIcon && (
-            <LeftIcon
-              size={18}
-              className="shrink-0"
-              aria-hidden="true"
-            />
+            <LeftIcon size={18} className="shrink-0" aria-hidden="true" />
           )}
 
           <span>{children}</span>
 
           {RightIcon && (
-            <RightIcon
-              size={18}
-              className="shrink-0"
-              aria-hidden="true"
-            />
+            <RightIcon size={18} className="shrink-0" aria-hidden="true" />
           )}
         </>
       )}
