@@ -6,7 +6,9 @@ import {
   setAccessToken,
   invalidateSession,
   configureAuthHandlers,
-  waitForPendingRefresh,
+  runAuthSessionChange,
+  notifySessionChange,
+  getSessionVersion,
   getApiError,
 } from "../services/api";
 
@@ -158,6 +160,8 @@ const useAuthStore = create((set, get) => ({
       error: null,
     });
 
+    const version = getSessionVersion();
+
     try {
       let data;
 
@@ -171,6 +175,8 @@ const useAuthStore = create((set, get) => ({
           phone: cleanPhone,
         });
       }
+
+      if (version !== getSessionVersion()) return false;
 
       const now = Date.now();
 
@@ -188,7 +194,7 @@ const useAuthStore = create((set, get) => ({
 
       return true;
     } catch (error) {
-      set({ error: getApiError(error) });
+      if (version === getSessionVersion()) set({ error: getApiError(error) });
 
       return false;
     } finally {
@@ -239,23 +245,23 @@ const useAuthStore = create((set, get) => ({
     });
 
     try {
-      await waitForPendingRefresh();
+      return await runAuthSessionChange(async () => {
+        if (get().otpSession !== otpSession) throw new Error("Session changed");
+        if (Date.now() >= otpSession.expiresAt) {
+          throw new Error("OTP expired. Please request a new code.");
+        }
 
-      const payload = {
-        phone: otpSession.phone,
-        code: cleanCode,
-      };
+        const payload = { phone: otpSession.phone, code: cleanCode };
+        const data =
+          otpSession.purpose === "signup"
+            ? await authService.verifySignup(payload)
+            : await authService.verifyLogin(payload);
 
-      const data =
-        otpSession.purpose === "signup"
-          ? await authService.verifySignup(payload)
-          : await authService.verifyLogin(payload);
-
-      invalidateSession();
-
-      get().setSession(data);
-
-      return true;
+        invalidateSession();
+        get().setSession(data);
+        notifySessionChange();
+        return true;
+      });
     } catch (error) {
       set({ error: getApiError(error) });
 
@@ -310,10 +316,13 @@ const useAuthStore = create((set, get) => ({
       return null;
     }
 
+    const version = getSessionVersion();
+    if (!get().isAuthenticated) return null;
+
     try {
       const data = await authService.getMe();
 
-      if (!get().isAuthenticated) {
+      if (version !== getSessionVersion() || !get().isAuthenticated) {
         return null;
       }
 
@@ -321,6 +330,7 @@ const useAuthStore = create((set, get) => ({
 
       return data.user;
     } catch (error) {
+      if (version !== getSessionVersion()) return null;
       if (error.response?.status === 403) {
         get().clearSession();
       }
@@ -346,18 +356,24 @@ const useAuthStore = create((set, get) => ({
     });
 
     try {
-      await waitForPendingRefresh();
-
-      invalidateSession();
-
-      await authService.logout();
-
-      get().clearSession();
-
-      return true;
+      return await runAuthSessionChange(async () => {
+        invalidateSession();
+        try {
+          await authService.logout();
+          return true;
+        } finally {
+          // Even if the network fails, remove local credentials and tell
+          // other tabs. Server revocation is not claimed until confirmed.
+          get().clearSession();
+          notifySessionChange();
+        }
+      });
     } catch (error) {
-      get().clearSession();
-
+      // The queued logout was superseded by another tab's session change.
+      if (error?.message === "Session changed") {
+        set({ error: getApiError(error) });
+        return false;
+      }
       set({
         error: getApiError(error, "Could not complete logout."),
         sessionError: translateErrorMessage(
